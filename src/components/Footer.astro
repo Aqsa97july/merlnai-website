@@ -1,23 +1,30 @@
----
-// Footer: one large dark box. Logo (re-draws on hover), tagline, link columns, Manage cookies,
-// language switch, legal line from site.config.ts (brackets stay until the facts are real).
+// Compact footer for the agreed six-page sitemap. Cookie preferences remain available here.
 import Logo from './Logo.astro';
 import LangSwitch from './LangSwitch.astro';
-import { t, path, fact, fill, type Lang, type RouteKey } from '../i18n';
+import { t, path, type Lang, type RouteKey } from '../i18n';
+
 interface Props { lang: Lang; current?: RouteKey; demo?: boolean }
 const { lang, current, demo = false } = Astro.props;
 const s = t(lang), f = s.footer;
-const legal = fill(f.legal, {
-  year: new Date().getFullYear(),
-  legalName: fact('legalName', lang), address: fact('address', lang), vat: fact('vat', lang), rea: fact('rea', lang),
-});
-const cols: { title: string; links: [RouteKey, string][] }[] = [
-  { title: f.colSolutions, links: [['solutions', f.solutions], ['custom', f.custom]] },
-  { title: f.colCompany, links: [['about', f.about], ['blog', f.blog], ['contact', f.contact]] },
-  { title: f.colLegal, links: [['privacy', f.privacy], ['cookies', f.cookies], ['terms', f.terms], ['accessibility', f.accessibility], ['legalNotice', f.legalNotice]] },
+const columns = [
+  {
+    title: f.colExplore,
+    links: [
+      { label: f.solutions, href: path('solutions', lang) },
+      { label: f.products, href: lang === 'en' ? '/en/products/' : '/it/prodotti/' },
+      { label: f.trust, href: lang === 'en' ? '/en/trust-security/' : '/it/dati-e-sicurezza/' },
+    ],
+  },
+  {
+    title: f.colCompany,
+    links: [
+      { label: f.about, href: path('about', lang) },
+      { label: f.contact, href: path('contact', lang) },
+    ],
+  },
 ];
 ---
-<footer class:list={["ftr", demo && "ftr--demo"]}>
+<footer class:list={['ftr', demo && 'ftr--demo']}>
   <div class="w">
     <div class="ftr__box">
       <div class="ftr__brand">
@@ -28,13 +35,13 @@ const cols: { title: string; links: [RouteKey, string][] }[] = [
           <button class="ftr__ck" type="button" data-ck-open>{f.manageCookies}</button>
         </div>
       </div>
-      {cols.map((c) => (
-        <nav class="ftr__col" aria-label={demo ? `${c.title} (demo)` : c.title}>
-          <p class="ftr__title">{c.title}</p>
-          <ul>{c.links.map(([k, label]) => <li><a href={path(k, lang)}>{label}</a></li>)}</ul>
+      {columns.map((column) => (
+        <nav class="ftr__col" aria-label={demo ? `${column.title} (demo)` : column.title}>
+          <p class="ftr__title">{column.title}</p>
+          <ul>{column.links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
         </nav>
       ))}
-      <p class="ftr__legal">{legal}</p>
+      <p class="ftr__copyright">© {new Date().getFullYear()} Merln AI</p>
     </div>
   </div>
 </footer>
@@ -43,7 +50,7 @@ const cols: { title: string; links: [RouteKey, string][] }[] = [
   .ftr { padding: var(--section-y) 0 var(--sp-6); }
   .ftr--demo { padding: 0; }
   .ftr__box {
-    position: relative; display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: var(--sp-7) var(--sp-6);
+    position: relative; display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: var(--sp-7) var(--sp-6);
     padding: clamp(28px, 5vw, 56px); border-radius: var(--r-box);
     background: var(--surface-1); border: var(--bw) solid var(--line);
     box-shadow: inset 1px 1px 0 var(--highlight);
@@ -58,9 +65,10 @@ const cols: { title: string; links: [RouteKey, string][] }[] = [
   .ftr__ck:hover { border-color: var(--accent-bright); }
   .ftr__title { margin: 0 0 var(--sp-3); font-size: var(--fs-eyebrow); font-weight: var(--fw-bold); letter-spacing: var(--tr-eyebrow); text-transform: uppercase; color: var(--accent); }
   .ftr__col ul { margin: 0; padding: 0; list-style: none; }
-  .ftr__col a { display: inline-flex; align-items: center; min-height: 36px; color: var(--text-mu); text-decoration: none; font-size: var(--fs-small); }
+  .ftr__col a { display: inline-flex; align-items: center; min-height: 40px; color: var(--text-mu); text-decoration: none; font-size: var(--fs-small); }
   .ftr__col a:hover { color: var(--text); }
-  .ftr__legal { grid-column: 1 / -1; max-width: none; margin: 0; padding-top: var(--sp-5); border-top: var(--bw) solid var(--line); font-size: var(--fs-xs); color: var(--text-mu); }
-  @media (max-width: 899px) { .ftr__box { grid-template-columns: 1fr 1fr; } .ftr__brand { grid-column: 1 / -1; } }
-  @media (max-width: 479px) { .ftr__box { grid-template-columns: 1fr; } }
+  .ftr__copyright { grid-column: 1 / -1; max-width: none; margin: 0; padding-top: var(--sp-5); border-top: var(--bw) solid var(--line); font-size: var(--fs-xs); color: var(--text-mu); }
+  @media (max-width: 899px) { .ftr__box { grid-template-columns: 1.25fr 1fr 1fr; gap: var(--sp-5); } }
+  @media (max-width: 639px) { .ftr__box { grid-template-columns: 1fr 1fr; } .ftr__brand { grid-column: 1 / -1; } }
+  @media (max-width: 380px) { .ftr__box { grid-template-columns: 1fr; } .ftr__brand { grid-column: auto; } }
 </style>

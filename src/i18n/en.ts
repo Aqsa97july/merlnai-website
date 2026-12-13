@@ -13,12 +13,14 @@ export const en = {
   a11y: {
     skip: 'Skip to content',
     menu: 'Menu',
-    mainNav: 'Main',
+    mainNav: 'Main navigation',
     breadcrumb: 'Breadcrumb',
     brand: 'Merln AI',
   },
   nav: {
     solutions: 'Solutions',
+    products: 'Products',
+    trust: 'Trust & Security',
     custom: 'Custom',
     about: 'About',
     blog: 'Blog',
@@ -27,10 +29,13 @@ export const en = {
   },
   footer: {
     tagline: 'Intelligence, refined.',
+    colExplore: 'Explore',
     colSolutions: 'Solutions',
     colCompany: 'Company',
     colLegal: 'Legal',
     solutions: 'Solutions',
+    products: 'Products',
+    trust: 'Trust & Security',
     custom: 'Custom',
     about: 'About',
     blog: 'Blog',
@@ -89,14 +94,14 @@ export const en = {
   },
 
   home: {
-    title: 'Merln AI | Intelligence, refined',
-    description: 'AI voice agents, WhatsApp assistants, CRM and business systems that answer every lead and run your operations. Book a call.',
+    title: 'Merln AI | AI and software for business',
+    description: 'AI solutions and software designed around the way businesses work. Explore Merln AI and book a call.',
     hero: {
-      eyebrow: 'Merln AI',
-      h1: 'AI for customer conversations. Software for your operations.',
-      lead: 'Voice agents, WhatsApp assistants, CRM and custom software—built around how your business works.',
+      eyebrow: 'AI · SOFTWARE · BUSINESS',
+      h1: 'AI and software, built around your business.',
+      lead: 'From customer conversations to everyday operations, we build tools around the way you work.',
       cta: 'Book a call',
-      secondary: 'Explore services',
+      secondary: 'Explore solutions',
     },
     flow: {
       title: 'From enquiry to action.',

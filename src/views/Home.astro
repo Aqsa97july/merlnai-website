@@ -1,115 +1,148 @@
----
-// Focused home page: one offer, one service overview, one process, one conversion path.
+// Home page build, step 1: header and footer come from Base; this view contains the hero only.
 import Base from '../layouts/Base.astro';
-import Section from '../components/Section.astro';
 import Eyebrow from '../components/Eyebrow.astro';
 import Heading from '../components/Heading.astro';
-import Box from '../components/Box.astro';
 import Button from '../components/Button.astro';
-import CtaBox from '../components/CtaBox.astro';
-import SignalFlow from '../components/SignalFlow.astro';
+import Logo from '../components/Logo.astro';
 import { t, path, type Lang } from '../i18n';
 import { organization, website } from '../lib/schema';
+
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const s = t(lang), h = s.home;
-const pad = (n: number) => String(n).padStart(2, '0');
 ---
 <Base lang={lang} route="home" title={h.title} description={h.description} jsonLd={[organization(h.description), website(lang)]}>
-  <!-- 1. Hero -->
-  <section class="hero">
-    <canvas class="hero__canvas" data-hero-canvas aria-hidden="true"></canvas>
-    <div class="w">
-      <Eyebrow class="fade-in">{h.hero.eyebrow}</Eyebrow>
-      <Heading level={1} kinetic="load" text={h.hero.h1} />
-      <p class="lead hero__lead fade-in" style="--d:1.15s">{h.hero.lead}</p>
-      <div class="row fade-in" style="--d:1.35s">
-        <Button href={path('contact', lang)} size="lg" magnetic>{h.hero.cta}</Button>
-        <Button href={path('solutions', lang)} size="lg" variant="secondary">{h.hero.secondary}</Button>
+  <section class="hero hero--home" aria-labelledby="home-title">
+    <div class="w hero__layout">
+      <div class="hero__copy">
+        <Eyebrow class="hero__eyebrow">{h.hero.eyebrow}</Eyebrow>
+        <Heading level={1} id="home-title" kinetic="load" text={h.hero.h1} class="hero__title" />
+        <p class="lead hero__lead">{h.hero.lead}</p>
+        <div class="hero__actions">
+          <Button href={path('contact', lang)} size="lg" arrow={false}>{h.hero.cta}</Button>
+          <Button href={path('solutions', lang)} variant="ghost">{h.hero.secondary}</Button>
+        </div>
+      </div>
+
+      <div class="hero__visual" role="img" aria-label={lang === 'en'
+        ? 'Illustration: voice, web and WhatsApp enquiries connect through Merln AI to follow-up, bookings and a team handoff.'
+        : 'Illustrazione: richieste vocali, web e WhatsApp passano attraverso Merln AI e diventano follow-up, prenotazioni o richieste per il team.'}>
+        <svg class="hero__routes" viewBox="0 0 760 500" fill="none" aria-hidden="true">
+          <path class="hero__route" d="M170 116H270C315 116 318 205 360 205M170 250H350M170 384H270C315 384 318 295 360 295" />
+          <path class="hero__route" d="M410 205C452 205 455 116 500 116H590M410 250H590M410 295C452 295 455 384 500 384H590" />
+          <circle class="hero__route-dot hero__route-dot--a" cx="270" cy="116" r="4" />
+          <circle class="hero__route-dot hero__route-dot--b" cx="350" cy="250" r="4" />
+          <circle class="hero__route-dot hero__route-dot--c" cx="500" cy="384" r="4" />
+        </svg>
+
+        <div class="hero__signals hero__signals--in" aria-hidden="true">
+          <span class="hero__signal hero__signal--one">Voice</span>
+          <span class="hero__signal hero__signal--two">Web</span>
+          <span class="hero__signal hero__signal--three">WhatsApp</span>
+        </div>
+
+        <div class="hero__core" aria-hidden="true">
+          <span class="hero__core-halo"></span>
+          <Logo variant="symbol" tone="reversed" height={76} />
+        </div>
+
+        <div class="hero__signals hero__signals--out" aria-hidden="true">
+          <span class="hero__signal hero__signal--one">Follow-up</span>
+          <span class="hero__signal hero__signal--two">Booking</span>
+          <span class="hero__signal hero__signal--three">Team handoff</span>
+        </div>
+        <span class="hero__visual-caption" aria-hidden="true">A request becomes a next step</span>
       </div>
     </div>
   </section>
-
-  <!-- 2. Show the service flow -->
-  <Section pad="tight">
-    <SignalFlow
-      title={h.flow.title}
-      source={h.flow.source}
-      assistant={h.flow.assistant}
-      outputs={h.flow.outputs}
-      replay={h.flow.replay}
-      description={h.flow.description}
-    />
-  </Section>
-
-  <!-- 3. Three service groups -->
-  <Section class="mesh">
-    <div class="sec__head">
-      <Eyebrow rv>{h.pillars.eyebrow}</Eyebrow>
-      <Heading level={2} kinetic="reveal" text={h.pillars.h2} />
-    </div>
-    <div class="bento">
-      {h.pillars.items.map((p, i) => (
-        <Box variant="glass" span={4} spanTablet={12} href={`${path('solutions', lang)}#${p.anchor}`} class="pillar glass-tilt rv" delay={i * 100}>
-          <span class="pillar__tag">{p.tag}</span>
-          <h3>{p.title}</h3>
-          <p class="pillar__strong">{p.strong}</p>
-          <p>{p.body}</p>
-          <span class="box__link">{h.pillars.explore}</span>
-        </Box>
-      ))}
-    </div>
-  </Section>
-
-  <!-- 4. Custom software and SaaS -->
-  <Section>
-    <Box pad="lg" class="custom-home rv">
-      <div class="custom-home__copy">
-        <Eyebrow>{h.custom.eyebrow}</Eyebrow>
-        <Heading level={2} text={h.custom.h2} />
-        <p class="mt-5">{h.custom.body}</p>
-        <div class="row mt-5"><Button href={path('custom', lang)}>{h.custom.cta}</Button></div>
-      </div>
-      <div class="custom-home__art" aria-hidden="true">
-        <div class="custom-home__window"><span></span><span></span><span></span></div>
-        <div class="custom-home__grid"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      </div>
-    </Box>
-  </Section>
-
-  <!-- 5. How it works -->
-  <Section>
-    <div class="sec__head">
-      <Eyebrow rv>{h.how.eyebrow}</Eyebrow>
-      <Heading level={2} kinetic="reveal" text={h.how.h2} />
-    </div>
-    <svg class="bpline" viewBox="0 0 1000 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" vector-effect="non-scaling-stroke" d="M0 15H300l8-9 8 18 8-9H650l8-9 8 18 8-9H1000" /></svg>
-    <ol class="bento list-reset">
-      {h.how.steps.map((st, i) => (
-        <Box as="li" span={4} spanTablet={12} pad="none" class="bp-step rv" delay={i * 100}>
-          <div class="bp-art" aria-hidden="true">
-            <span class="bp-art__n">{h.how.stepLabel} {pad(i + 1)}</span>
-            <svg viewBox="0 0 100 60" preserveAspectRatio="none">{i === 0 ? <circle cx="50" cy="30" r="24" /> : i === 1 ? <path d="M10 50 L50 10 L90 50 Z" /> : <path d="M10 40 H40 V20 H70 V40 H90" />}</svg>
-          </div>
-          <div class="box__body"><h3>{st.title}</h3><p>{st.body}</p></div>
-        </Box>
-      ))}
-    </ol>
-  </Section>
-
-  <!-- 6. One clear next step -->
-  <CtaBox h2={s.ctaLeak.h2} body={s.ctaLeak.body} href={path('contact', lang)} button={s.ctaLeak.cta} />
 </Base>
-<script>import '../scripts/hero3d'; import '../scripts/tilt'; import '../scripts/blueprint';</script>
+
 <style is:global>
-  .pillar { min-height: 330px; }
-  .pillar h3 { margin-top: auto; }
-  .custom-home { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(260px, .9fr); gap: clamp(32px, 7vw, 96px); align-items: center; }
-  .custom-home__copy > p { max-width: 48ch; }
-  .custom-home__art { min-height: 270px; position: relative; display: grid; place-items: center; border: 1px solid var(--line); border-radius: var(--r-inner); background-color: var(--bg-1); background-image: linear-gradient(color-mix(in srgb, var(--brand-lilac) 10%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--brand-lilac) 10%, transparent) 1px, transparent 1px); background-size: 22px 22px; }
-  .custom-home__window { width: min(82%, 340px); height: 190px; padding: 18px; border: 1px solid var(--line-strong); border-radius: var(--r-inner); background: color-mix(in srgb, var(--surface-1) 92%, transparent); box-shadow: var(--shadow-box); }
-  .custom-home__window > span { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--accent); opacity: .7; }
-  .custom-home__grid { position: absolute; width: min(64%, 260px); height: 95px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface-2); transform: translate(12%, 38%); }
-  .custom-home__grid i { border-radius: 5px; background: color-mix(in srgb, var(--brand-lilac) 20%, var(--surface-1)); }
-  @media (max-width: 759px) { .custom-home { grid-template-columns: 1fr; } .custom-home__art { min-height: 220px; } }
+  .hero--home { isolation: isolate; }
+  .hero--home::before { width: 60%; height: 88%; right: -12%; opacity: .32; }
+  .hero__layout {
+    display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+    align-items: center; gap: clamp(36px, 5vw, 76px);
+  }
+  .hero__copy { position: relative; z-index: 2; max-width: 620px; }
+  html.js:not(.seen) .hero__title { --kd: 2200ms; }
+  .hero__eyebrow { margin-bottom: var(--sp-5); }
+  .hero__title { max-width: 10.5ch; }
+  .hero__lead { max-width: 42ch; margin: var(--sp-5) 0 var(--sp-6); }
+  .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-5); }
+
+  .hero__visual {
+    --signal-surface: rgba(36, 26, 43, .86);
+    position: relative; display: grid; grid-template-columns: 1fr 118px 1fr;
+    align-items: center; min-height: min(66svh, 540px); min-width: 0;
+    isolation: isolate;
+  }
+  .hero__visual::before {
+    content: ""; position: absolute; z-index: -1; inset: 12% 5%; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(107, 63, 115, .20), transparent 78%);
+    filter: blur(12px); pointer-events: none;
+  }
+  .hero__routes { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .hero__route { stroke: var(--brand-lilac); stroke-opacity: .36; stroke-width: 1.3; vector-effect: non-scaling-stroke; }
+  .hero__route-dot { fill: var(--brand-pearl); }
+  .js .hero__route-dot { opacity: 0; transform-box: fill-box; transform-origin: center; animation: route-node-in 520ms var(--ease-out) forwards; }
+  .js .hero__route-dot--a { animation-delay: calc(var(--hero-delay, 0ms) + 720ms); }
+  .js .hero__route-dot--b { animation-delay: calc(var(--hero-delay, 0ms) + 880ms); }
+  .js .hero__route-dot--c { animation-delay: calc(var(--hero-delay, 0ms) + 1040ms); }
+
+  .hero__signals { z-index: 1; display: grid; gap: clamp(26px, 4vw, 52px); }
+  .hero__signals--in { justify-items: end; }
+  .hero__signals--out { justify-items: start; }
+  .hero__signal {
+    display: inline-flex; align-items: center; min-height: 42px; max-width: 100%;
+    padding: 0 15px; border: 1px solid var(--line-strong); border-radius: var(--r-pill);
+    background: var(--signal-surface); color: var(--text-mu); font-size: var(--fs-small); font-weight: var(--fw-medium);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  }
+  .js .hero__signal {
+    opacity: 0; transform: translateY(8px); animation: hero-signal-in 560ms var(--ease-out) forwards;
+  }
+  .js .hero__signal--one { animation-delay: calc(var(--hero-delay, 0ms) + 580ms); }
+  .js .hero__signal--two { animation-delay: calc(var(--hero-delay, 0ms) + 760ms); }
+  .js .hero__signal--three { animation-delay: calc(var(--hero-delay, 0ms) + 940ms); }
+  .js .hero__signals--out .hero__signal--one { animation-delay: calc(var(--hero-delay, 0ms) + 1050ms); }
+  .js .hero__signals--out .hero__signal--two { animation-delay: calc(var(--hero-delay, 0ms) + 1230ms); }
+  .js .hero__signals--out .hero__signal--three { animation-delay: calc(var(--hero-delay, 0ms) + 1410ms); }
+
+  .hero__core { z-index: 2; position: relative; display: grid; place-items: center; width: 112px; height: 112px; justify-self: center; }
+  .hero__core-halo { position: absolute; inset: 0; border: 1px solid var(--line-strong); border-radius: 50%; box-shadow: 0 0 0 14px rgba(183,155,184,.035), 0 0 0 30px rgba(183,155,184,.025); }
+  .hero__core .logo { position: relative; z-index: 1; }
+  .hero__visual-caption { position: absolute; left: 50%; bottom: 2%; transform: translateX(-50%); width: max-content; max-width: 100%; color: var(--text-mu); font-size: var(--fs-xs); letter-spacing: .02em; }
+
+  @keyframes hero-signal-in { to { opacity: 1; transform: translateY(0); } }
+  @keyframes route-node-in { to { opacity: .9; transform: scale(1); } }
+
+  html.js:not(.seen) .hero__visual { --hero-delay: 2200ms; }
+
+  @media (max-width: 900px) {
+    .hero__layout { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 28px; }
+    .hero__visual { grid-template-columns: 1fr 92px 1fr; min-height: 430px; }
+    .hero__core { width: 92px; height: 92px; }
+    .hero__signal { min-height: 38px; padding-inline: 10px; font-size: var(--fs-xs); }
+  }
+  @media (max-width: 700px) {
+    .hero--home { align-items: flex-start; min-height: auto; padding-top: calc(var(--header-h) + 88px); padding-bottom: 46px; }
+    .hero__layout { grid-template-columns: 1fr; gap: 22px; }
+    .hero__title { max-width: 12ch; }
+    .hero__lead { margin-top: var(--sp-4); margin-bottom: var(--sp-5); }
+    .hero__visual { width: min(100%, 480px); min-height: 320px; margin-inline: auto; grid-template-columns: 1fr 84px 1fr; }
+    .hero__core { width: 84px; height: 84px; }
+    .hero__signal { min-height: 36px; padding-inline: 9px; font-size: 12px; }
+    .hero__signals { gap: 28px; }
+    .hero__visual-caption { bottom: 0; }
+  }
+  @media (max-width: 380px) {
+    .hero__visual { min-height: 286px; grid-template-columns: 1fr 72px 1fr; }
+    .hero__core { width: 72px; height: 72px; }
+    .hero__core .logo { width: 60px; height: 60px; }
+    .hero__signal { min-height: 34px; padding-inline: 7px; font-size: 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .js .hero__signal, .js .hero__route-dot { animation: none; opacity: 1; transform: none; }
+  }
 </style>

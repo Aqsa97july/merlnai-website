@@ -14,12 +14,14 @@ export const it: Dict = {
   a11y: {
     skip: 'Vai al contenuto',
     menu: 'Menu',
-    mainNav: 'Main',
+    mainNav: 'Navigazione principale',
     breadcrumb: 'Breadcrumb',
     brand: 'Merln AI',
   },
   nav: {
     solutions: 'Soluzioni',
+    products: 'Prodotti',
+    trust: 'Dati e sicurezza',
     custom: 'Su misura',
     about: 'Chi siamo',
     blog: 'Blog',
@@ -28,10 +30,13 @@ export const it: Dict = {
   },
   footer: {
     tagline: 'Intelligenza, raffinata.',
+    colExplore: 'Esplora',
     colSolutions: 'Soluzioni',
     colCompany: 'Azienda',
     colLegal: 'Legale',
     solutions: 'Soluzioni',
+    products: 'Prodotti',
+    trust: 'Dati e sicurezza',
     custom: 'Su misura',
     about: 'Chi siamo',
     blog: 'Blog',
@@ -88,14 +93,14 @@ export const it: Dict = {
   },
 
   home: {
-    title: 'Merln AI | Intelligenza artificiale per aziende',
-    description: "Agenti vocali, assistenti WhatsApp, CRM e gestionali con AI che rispondono ai tuoi clienti e fanno girare l'azienda. Prenota una call.",
+    title: 'Merln AI | AI e software per le imprese',
+    description: 'Soluzioni AI e software progettati intorno al modo di lavorare delle imprese. Scopri Merln AI e prenota una call.',
     hero: {
-      eyebrow: 'Merln AI',
-      h1: 'AI per parlare con i clienti. Software per gestire la tua azienda.',
-      lead: 'Agenti vocali, assistenti WhatsApp, CRM e software su misura, progettati intorno a come lavori.',
+      eyebrow: 'AI · SOFTWARE · IMPRESE',
+      h1: 'AI e software, al servizio della tua attività.',
+      lead: 'Dalle conversazioni con i clienti alle attività quotidiane, creiamo strumenti adatti al tuo modo di lavorare.',
       cta: 'Prenota una call',
-      secondary: 'Scopri i servizi',
+      secondary: 'Scopri le soluzioni',
     },
     flow: {
       title: 'Dalla richiesta all’azione.',
