@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
+import Box from '../components/Box.astro';
+import Button from '../components/Button.astro';
+import Heading from '../components/Heading.astro';
+import { t, path, type Lang } from '../i18n';
+import { breadcrumbs } from '../lib/schema';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang), p = s.custom;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<Base lang={lang} route="custom" title={p.title} description={p.description} jsonLd={[breadcrumbs(lang, 'custom', p.crumb)]}>
+  <PageHero lang={lang} crumb={p.crumb} h1={p.h1} lead={p.lead} />
+  <Section pad="top-none">
+    <ol class="bento list-reset">
+      {p.steps.map((st, i) => (
+        <Box as="li" span={3} pad="none" class="bp-step rv" delay={i * 100}>
+          <div class="bp-art" aria-hidden="true">
+            <span class="bp-art__n">{s.home.how.stepLabel} {pad(i + 1)}</span>
+            <svg viewBox="0 0 100 60" preserveAspectRatio="none">{[<circle cx="50" cy="30" r="24" />, <path d="M10 30 H90 M50 6 V54" />, <path d="M10 50 L50 10 L90 50 Z" />, <path d="M10 40 H40 V20 H70 V40 H90" />][i]}</svg>
+          </div>
+          <div class="box__body"><h2 class="hd--h3">{st.title}</h2><p>{st.body}</p></div>
+        </Box>
+      ))}
+    </ol>
+  </Section>
+  <Section>
+    <div class="bento">
+      <Box span={7} spanTablet={12} pad="lg" class="rv">
+        <Heading level={2} size="h2" text={p.h2} />
+        <div class="row mt-auto pt-5"><Button href={path('contact', lang)} size="lg">{p.cta}</Button></div>
+      </Box>
+      <Box span={5} spanTablet={12} pad="none" class="ascii-art rv" delay={120}><pre class="ascii" data-ascii aria-hidden="true"></pre></Box>
+    </div>
+  </Section>
+</Base>
+<script>import '../scripts/ascii';</script>

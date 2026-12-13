@@ -1,0 +1,32 @@
+{
+  "name": "merln-ai-website",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev --port 8080",
+    "build": "node tools/contrast.mjs && astro build",
+    "preview": "astro preview --port 8080",
+    "lint:html": "html-validate \"dist/**/*.html\"",
+    "links": "npx --yes linkinator http://localhost:8080 --recurse",
+    "a11y": "node tools/a11y.mjs http://localhost:8080 reports/axe.txt",
+    "shots": "node tools/shots.mjs http://localhost:8080 reports/shots",
+    "parity": "node tools/parity.mjs",
+    "lighthouse": "npx --yes lighthouse http://localhost:8080/en/ --only-categories=performance,accessibility,best-practices,seo --output=html --output-path=reports/lh-en.html --chrome-flags=\"--headless\"",
+    "contrast": "node tools/contrast.mjs",
+    "font": "node tools/font.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "fontkit": "^3.0.0",
+    "html-validate": "^11.23.0",
+    "http-server": "^14.1.1",
+    "pixelmatch": "^8.0.0",
+    "playwright": "^1.65.1",
+    "pngjs": "^7.0.0",
+    "subset-font": "^2.9.0"
+  },
+  "dependencies": {
+    "astro": "^7.5.0",
+    "gsap": "^3.15.1"
+  },
+  "type": "module"
+}

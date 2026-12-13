@@ -1,0 +1,22 @@
+---
+// 404: Retro VHS glitch (Appendix D). Single shared English page (as before the migration).
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import Button from '../components/Button.astro';
+import { t, path } from '../i18n';
+const p = t('en').notFound;
+---
+<Base lang="en" title={p.title} description={p.description} noindex>
+  <section class="e404">
+    <div class="w">
+      <div class="e404__logo"><Logo variant="symbol" tone="reversed" height={90} animate="draw" /></div>
+      <h1 class="glitch" data-t="404">404</h1>
+      <p class="e404__p">{p.body}</p>
+      <Button href={path('home', 'en')} size="lg">{p.cta}</Button>
+    </div>
+  </section>
+</Base>
+<style>
+  .e404__logo { display: flex; justify-content: center; }
+  .e404__p { margin: 0 auto var(--sp-6); }
+</style>

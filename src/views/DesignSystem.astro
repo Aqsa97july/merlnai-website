@@ -1,0 +1,338 @@
+---
+// /design-system: internal gallery (noindex, not in the sitemap or the navigation).
+// Section labels are internal English; every component renders its real copy in the page language.
+import Base from '../layouts/Base.astro';
+import Section from '../components/Section.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import Heading from '../components/Heading.astro';
+import Box from '../components/Box.astro';
+import Button from '../components/Button.astro';
+import Logo from '../components/Logo.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Field from '../components/Field.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Accordion from '../components/Accordion.astro';
+import CookieBanner from '../components/CookieBanner.astro';
+import Reveal from '../components/Reveal.astro';
+import LangSwitch from '../components/LangSwitch.astro';
+import tokensCss from '../styles/tokens.css?raw';
+import { t, path, type Lang } from '../i18n';
+import { organization, website, breadcrumbs, faqPage, service, article } from '../lib/schema';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang), h = s.home, f = s.contact.form;
+
+// Colour tokens parsed from tokens.css (so the gallery can never drift from the source).
+const css = tokensCss.replace(/\/\*[\s\S]*?\*\//g, '');
+const block = (sel: string) => {
+  const i = css.indexOf(sel + ' {');
+  const body = css.slice(css.indexOf('{', i) + 1, css.indexOf('\n}', i));
+  return [...body.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)].map((m) => ({ name: m[1], value: m[2].trim() }));
+};
+const isColor = (v: string) => /^(#|rgba?\(|var\(--brand)/.test(v);
+const notes = Object.fromEntries([...tokensCss.matchAll(/--([\w-]+):[^;]+;\s*\/\*\s*([^*]+?)\s*\*\//g)].map((m) => [m[1], m[2]]));
+const root = block(':root');
+const brand = root.filter((x) => x.name.startsWith('brand-'));
+const dark = root.filter((x) => !x.name.startsWith('brand-') && isColor(x.value));
+const light = block('[data-theme="light"]').filter((x) => isColor(x.value));
+const typeScale = [
+  ['display', '--fs-display', 'Display / home h1'], ['h1', '--fs-h1', 'Inner-page h1'], ['h2', '--fs-h2', 'Section h2'],
+  ['h3', '--fs-h3', 'H3'], ['h4', '--fs-h4', 'H4 / accordion'], ['lead', '--fs-lead', 'Lead'], ['body', '--fs-body', 'Body 17/1.55'],
+  ['small', '--fs-small', 'Small'], ['xs', '--fs-xs', 'XS'], ['eyebrow', '--fs-eyebrow', 'Eyebrow'],
+] as const;
+const misc = root.filter((x) => /^(r-|dur-|ease|stagger|reveal|container|gutter|grid-gap|section-y|header-h|tap|bw|sp-)/.test(x.name));
+
+const variants = ['symbol', 'horizontal', 'stacked', 'wordmark'] as const;
+const tones = ['color', 'reversed', 'ink', 'white'] as const;
+const modes = ['none', 'draw', 'hover', 'idle', 'preloader'] as const;
+const onLight = (tone: string) => tone === 'color' || tone === 'ink';
+const logoH = { symbol: 48, horizontal: 40, stacked: 72, wordmark: 26 } as const;
+
+const btnVariants = ['primary', 'secondary', 'ghost'] as const;
+const btnSizes = ['sm', 'md', 'lg'] as const;
+const states = [['default', ''], ['hover', 'is-hover'], ['active', 'is-active'], ['focus', 'is-focus']] as const;
+
+const schemaSamples = {
+  Organization: organization(h.description),
+  WebSite: website(lang),
+  BreadcrumbList: breadcrumbs(lang, 'solutions', s.solutions.crumb),
+  Service: service(lang, s.solutions.groups[0].items[0].summary, s.solutions.groups[0].items[0].title, `https://www.merlnai.com${path('solutions', lang)}#voice-agents`),
+  FAQPage: faqPage(h.faq.items),
+  Article: article({ lang, headline: s.blog.posts[0].title, description: s.blog.posts[0].excerpt, url: `https://www.merlnai.com${path('blog', lang)}` }),
+};
+const other = lang === 'en' ? '/design-system/it/' : '/design-system/';
+const nav = ['Tokens', 'Type', 'Logo', 'Buttons', 'Header', 'Footer', 'Boxes', 'Layout', 'Forms', 'Accordion', 'Cookie banner', 'SEO'];
+const slug = (x: string) => 'ds-' + x.toLowerCase().replace(/\s+/g, '-');
+---
+<Base lang={lang} title={`Design system | Merln AI`} description="Internal component gallery." noindex canonicalPath={lang === 'en' ? '/design-system/' : '/design-system/it/'} alternatesOff>
+  <section class="phero ds-hero">
+    <div class="w">
+      <Eyebrow>Merln AI · internal · noindex</Eyebrow>
+      <Heading level={1} size="h1" text="Design system" kinetic="load" />
+      <p class="lead">Tokens, type and every reusable component, rendered from the real source in <strong>{lang === 'en' ? 'English' : 'Italiano'}</strong>. <a href={other}>{lang === 'en' ? 'Italiano →' : 'English →'}</a></p>
+      <nav class="ds-toc" aria-label="Gallery sections"><ul class="list-reset">{nav.map((n) => <li><a href={`#${slug(n)}`}>{n}</a></li>)}</ul></nav>
+    </div>
+  </section>
+
+  <!-- Tokens -->
+  <Section id={slug('Tokens')} pad="tight">
+    <Heading level={2} size="h3" text="Colour tokens" class="ds-h" />
+    <p>Brand palette "Pearl". Role tokens below; "derived" values are neutrals and tints generated from the palette (Appendix A). Checked by <code>tools/contrast.mjs</code> before every build.</p>
+    <div class="ds-swatches">{brand.map((c) => <div class="ds-sw"><span class="ds-sw__chip" style={`--c:var(--${c.name})`}></span><code>--{c.name}</code><span>{c.value}</span></div>)}</div>
+    <div class="bento ds-gap">
+      <Box span={6} spanTablet={12}>
+        <h3 class="ds-h4">Dark (default)</h3>
+        <div class="ds-tokens">{dark.map((c) => <div class="ds-tk"><span class="ds-sw__chip" style={`--c:var(--${c.name})`}></span><code>--{c.name}</code><span class="ds-tk__v">{c.value}</span>{notes[c.name] && <span class="ds-tk__n">{notes[c.name]}</span>}</div>)}</div>
+      </Box>
+      <div style="--span:6;--span-t:12" class="ds-light-wrap" data-theme="light">
+        <Box>
+          <h3 class="ds-h4">Light (data-theme="light")</h3>
+          <div class="ds-tokens">{light.map((c) => <div class="ds-tk"><span class="ds-sw__chip" style={`--c:var(--${c.name})`}></span><code>--{c.name}</code><span class="ds-tk__v">{c.value}</span>{notes[c.name] && <span class="ds-tk__n">{notes[c.name]}</span>}</div>)}</div>
+        </Box>
+      </div>
+    </div>
+    <Box variant="outline" class="ds-gap">
+      <h3 class="ds-h4">Shape, layout and motion</h3>
+      <div class="ds-misc">{misc.map((m) => <div><code>--{m.name}</code><span>{m.value}</span></div>)}</div>
+    </Box>
+  </Section>
+
+  <!-- Type -->
+  <Section id={slug('Type')} pad="tight">
+    <Heading level={2} size="h3" text="Type scale (Instrument Sans, self-hosted variable 400–700)" class="ds-h" />
+    <div class="ds-type">
+      {typeScale.map(([k, v, label]) => (
+        <div class="ds-type__row">
+          <div class="ds-type__meta"><code>{v}</code><span>{label}</span></div>
+          <p class:list={['ds-type__sample', `ds-t-${k}`]}>{k === 'eyebrow' ? h.how.eyebrow : k === 'body' || k === 'small' || k === 'xs' || k === 'lead' ? h.hero.lead : h.hero.h1}</p>
+        </div>
+      ))}
+    </div>
+    <p class="ds-weights"><span class="w4">400 Regular</span> <span class="w5">500 Medium</span> <span class="w6">600 Semibold</span> <span class="w7">700 Bold</span> · <span class="tnum">0123456789 tabular-nums</span></p>
+  </Section>
+
+  <!-- Logo -->
+  <Section id={slug('Logo')} pad="tight">
+    <Heading level={2} size="h3" text="Logo: variant × tone × animation mode" class="ds-h" />
+    <p>Inline SVG from <code>brand/01-logos/svg</code>. Closed-ring rule: <code>pathLength=1</code>, dasharray 1.02, dashoffset 1.02 → 0, then dasharray none. Hover mode: hover or focus a tile. Idle: slow ring pulse (hero only). Preloader: once per session, max 2.2 s.</p>
+    {modes.map((m) => (
+      <div class="ds-logo-mode" data-replay-group>
+        <div class="ds-logo-mode__head"><h3 class="ds-h4">animate="{m}"</h3>{(m === 'draw' || m === 'preloader') && <Button size="sm" variant="secondary" data-replay>Replay</Button>}</div>
+        <div class="ds-logo-grid">
+          {variants.map((v) => tones.map((tn) => (
+            <button type="button" class:list={['ds-logo-cell', onLight(tn) && 'ds-logo-cell--light']}>
+              <Logo variant={v} tone={tn} animate={m} height={logoH[v]} />
+              <span class="ds-logo-cell__l">{v} · {tn}</span>
+            </button>
+          )))}
+        </div>
+      </div>
+    ))}
+  </Section>
+
+  <!-- Buttons -->
+  <Section id={slug('Buttons')} pad="tight">
+    <Heading level={2} size="h3" text="Buttons: variant × size × state" class="ds-h" />
+    {btnVariants.map((v) => (
+      <Box class="ds-gap">
+        <h3 class="ds-h4">variant="{v}"</h3>
+        <div class="ds-btn-grid">
+          {btnSizes.map((sz) => (
+            <div class="ds-btn-row">
+              <code>{sz}</code>
+              {states.map(([label, cls]) => <div class="ds-btn-cell"><Button variant={v} size={sz} class={cls}>{s.nav.cta}</Button><span>{label}</span></div>)}
+              <div class="ds-btn-cell"><Button variant={v} size={sz} disabled>{s.nav.cta}</Button><span>disabled</span></div>
+              <div class="ds-btn-cell"><Button variant={v} size={sz} loading>{s.nav.cta}</Button><span>loading</span></div>
+            </div>
+          ))}
+        </div>
+      </Box>
+    ))}
+    <div data-theme="light" class="ds-light-wrap ds-gap">
+      <Box>
+        <h3 class="ds-h4">variant="on-light" (light theme)</h3>
+        <div class="ds-btn-grid">
+          {btnSizes.map((sz) => (
+            <div class="ds-btn-row"><code>{sz}</code>
+              {states.map(([label, cls]) => <div class="ds-btn-cell"><Button variant="on-light" size={sz} class={cls}>{s.nav.cta}</Button><span>{label}</span></div>)}
+              <div class="ds-btn-cell"><Button variant="on-light" size={sz} disabled>{s.nav.cta}</Button><span>disabled</span></div>
+              <div class="ds-btn-cell"><Button variant="on-light" size={sz} loading>{s.nav.cta}</Button><span>loading</span></div>
+            </div>
+          ))}
+        </div>
+      </Box>
+    </div>
+    <Box class="ds-gap"><h3 class="ds-h4">Magnetic (fine pointer, reduced motion off) and link rendering</h3><div class="row"><Button href={path('contact', lang)} magnetic size="lg">{s.nav.cta}</Button><Button href={path('solutions', lang)} variant="ghost">{h.hero.secondary}</Button></div></Box>
+  </Section>
+
+  <!-- Header -->
+  <Section id={slug('Header')} pad="tight">
+    <Heading level={2} size="h3" text="Header states" class="ds-h" />
+    <p>The live header is at the top of this page (scroll to see solid / hide-on-scroll). Frozen states:</p>
+    <div class="ds-stack">
+      <div><p class="ds-cap">Top of page (transparent over the hero)</p><div class="ds-hdr-bg"><Header lang={lang} current="solutions" demo="top" id="ds-h1" /></div></div>
+      <div><p class="ds-cap">Scrolled (solid glass)</p><div class="ds-hdr-bg"><Header lang={lang} current="about" demo="solid" id="ds-h2" /></div></div>
+      <div><p class="ds-cap">Solutions menu open (3 groups, 18 services)</p><div class="ds-hdr-bg ds-hdr-bg--tall"><Header lang={lang} demo="menu" id="ds-h3" /></div></div>
+      <div class="ds-sheet-demo"><p class="ds-cap">Mobile sheet (focus trap, ESC, scroll lock in the live version)</p><Header lang={lang} current="blog" demo="sheet" id="ds-h4" /></div>
+      <div><p class="ds-cap">Language switch (keeps the page via the slug map)</p><div class="row"><LangSwitch lang={lang} current="solutions" /><LangSwitch lang={lang} current="contact" size="lg" /></div></div>
+    </div>
+  </Section>
+
+  <!-- Footer -->
+  <Section id={slug('Footer')} pad="tight">
+    <Heading level={2} size="h3" text="Footer" class="ds-h" />
+    <Footer lang={lang} demo />
+  </Section>
+
+  <!-- Boxes -->
+  <Section id={slug('Boxes')} pad="tight">
+    <Heading level={2} size="h3" text="Box variants and the 12-column bento" class="ds-h" />
+    <div class="bento">
+      <Box span={4}><Eyebrow>plain</Eyebrow><h3>{h.pillars.items[0].title}</h3><p class="mt-5">{h.pillars.items[0].strong}</p></Box>
+      <Box span={4} variant="glass" class="ds-on-mesh"><Eyebrow>glass</Eyebrow><h3>{h.pillars.items[1].title}</h3><p class="mt-5">{h.pillars.items[1].strong}</p></Box>
+      <Box span={4} variant="outline"><Eyebrow>outline</Eyebrow><h3>{h.pillars.items[2].title}</h3><p class="mt-5">{h.pillars.items[2].strong}</p></Box>
+      <Box span={6} variant="scene" title={s.solutions.groups[0].items[0].summary} line={s.solutions.groups[0].items[0].title} linkText={h.pillars.explore.replace(' →', '')} href={`${path('solutions', lang)}#voice-agents`} level={3}>
+        <div slot="art" class="ds-art-placeholder"><span>scene artwork 16:10 (Prompt 2)</span></div>
+      </Box>
+      <Box span={6} variant="stat" title={h.outcomes.items[0].title} line={h.outcomes.items[0].body} level={3}><Eyebrow class="ds-stat-eb">stat (words, never invented numbers)</Eyebrow></Box>
+      {[3, 3, 3, 3].map((n, i) => <Box span={n} class="ds-span"><code>span={n}</code><span>{i + 1}</span></Box>)}
+      <Box span={8} class="ds-span"><code>span=8</code></Box><Box span={4} class="ds-span"><code>span=4</code></Box>
+      <Box span={12} href={path('contact', lang)} class="ds-span"><code>href (whole box is a link): hover = border, lift 4 px, spotlight</code></Box>
+    </div>
+  </Section>
+
+  <!-- Section / Eyebrow / Heading / Reveal -->
+  <Section id={slug('Layout')} pad="tight">
+    <Heading level={2} size="h3" text="Section, Eyebrow, Heading, Reveal" class="ds-h" />
+    <Box pad="lg">
+      <Eyebrow>{h.pillars.eyebrow}</Eyebrow>
+      <Heading level={3} size="h2" text={h.pillars.h2} kinetic="reveal" />
+      <p class="mt-5">Heading kinetic="reveal": words rise from a mask when scrolled into view (SSR words, one heading for screen readers, static under reduced motion). Section rhythm: <code>--section-y</code> = clamp(72px, 11vw, 140px).</p>
+      <div class="bento ds-gap">{[0, 1, 2].map((i) => <Reveal delay={i * 120} class="ds-reveal-demo"><Box variant="outline"><code>Reveal delay={i * 120}</code></Box></Reveal>)}</div>
+    </Box>
+  </Section>
+
+  <!-- Forms -->
+  <Section id={slug('Forms')} pad="tight">
+    <Heading level={2} size="h3" text="Fields and form" class="ds-h" />
+    <div class="bento">
+      <Box span={6} spanTablet={12}>
+        <h3 class="ds-h4">Field states</h3>
+        <div class="stack">
+          <Field name="ds-name" id="ds-f1" label={f.name} required autocomplete="off" />
+          <Field kind="email" name="ds-email" id="ds-f2" label={f.email} required value="name@" error={s.ui.invalidEmail} />
+          <Field name="ds-company" id="ds-f3" label={f.company} hint={s.ui.required} />
+          <Field kind="select" name="ds-topic" id="ds-f4" label={f.topic} options={f.topics} />
+          <Field kind="textarea" name="ds-msg" id="ds-f5" label={f.message} rows={3} />
+          <Field kind="checkbox" name="ds-consent" id="ds-f6" label={f.consent} error={s.ui.consentRequired} />
+        </div>
+      </Box>
+      <Box span={6} spanTablet={12}>
+        <h3 class="ds-h4">Contact form (live behaviour: submit empty to see errors)</h3>
+        <ContactForm lang={lang} id="ds-cf" />
+      </Box>
+    </div>
+  </Section>
+
+  <!-- Accordion -->
+  <Section id={slug('Accordion')} pad="tight">
+    <Heading level={2} size="h3" text="Accordion (native details)" class="ds-h" />
+    <div class="bento">
+      <Box span={6} spanTablet={12}><h3 class="ds-h4">variant="line"</h3><Accordion items={h.faq.items.slice(0, 3)} /></Box>
+      <div style="--span:6;--span-t:12"><h3 class="ds-h4">variant="box"</h3><Accordion variant="box" items={h.faq.items.slice(0, 3)} /></div>
+    </div>
+  </Section>
+
+  <!-- Cookie banner -->
+  <Section id={slug('Cookie banner')} pad="tight">
+    <Heading level={2} size="h3" text="Cookie banner" class="ds-h" />
+    <p>Static copy below. The live banner opens with the footer's "{s.footer.manageCookies}" button.</p>
+    <CookieBanner lang={lang} demo id="ds-ck" />
+  </Section>
+
+  <!-- SEO -->
+  <Section id={slug('SEO')} pad="tight">
+    <Heading level={2} size="h3" text="Seo and JsonLd" class="ds-h" />
+    <p><code>Seo.astro</code> writes title, description, robots, canonical, hreflang (en / it / x-default), Open Graph and Twitter tags. <code>JsonLd.astro</code> renders the builders in <code>src/lib/schema.ts</code>; unknown facts are omitted and FAQ answers that are still [brackets] are left out.</p>
+    <div class="bento">
+      {Object.entries(schemaSamples).map(([k, v]) => <Box span={6} spanTablet={12} class="ds-code"><h3 class="ds-h4">{k}</h3><pre tabindex="0"><code>{JSON.stringify(v, null, 2)}</code></pre></Box>)}
+    </div>
+  </Section>
+</Base>
+
+<script>
+  // Replay draw / preloader animations by re-inserting the SVGs.
+  document.querySelectorAll<HTMLElement>('[data-replay]').forEach((b) => b.addEventListener('click', () => {
+    b.closest('[data-replay-group]')?.querySelectorAll('svg.logo').forEach((svg) => { const c = svg.cloneNode(true); svg.replaceWith(c); });
+  }));
+</script>
+
+<style is:global>
+  .ds-hero { padding: calc(var(--header-h) + clamp(72px, 10vw, 120px)) 0 24px; }
+  .ds-toc ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--sp-6); }
+  .ds-toc a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 14px; border-radius: var(--r-pill); border: var(--bw) solid var(--line-strong); color: var(--text-mu); text-decoration: none; font-size: var(--fs-small); }
+  .ds-toc a:hover { color: var(--text); border-color: var(--accent); }
+  .ds-h { margin-bottom: var(--sp-5); }
+  .ds-h4 { font-size: var(--fs-h4); margin: 0 0 var(--sp-4); }
+  .ds-gap { margin-top: var(--grid-gap); }
+  .ds-cap { margin: 0 0 var(--sp-2); font-size: var(--fs-xs); color: var(--accent); font-weight: var(--fw-semibold); }
+  .ds-stack { display: grid; gap: var(--sp-6); }
+  code { font: 500 0.86em/1.4 ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; color: var(--accent); }
+  .ds-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: var(--sp-5) 0; }
+  .ds-sw { display: grid; gap: 4px; font-size: var(--fs-xs); color: var(--text-mu); }
+  .ds-sw__chip { display: block; height: 56px; border-radius: var(--r-inner); background: var(--c); border: var(--bw) solid var(--line-strong); }
+  .ds-tokens { display: grid; gap: 10px; }
+  .ds-tk { display: grid; grid-template-columns: 44px 1fr; column-gap: 12px; align-items: center; font-size: var(--fs-xs); color: var(--text-mu); }
+  .ds-tk .ds-sw__chip { height: 44px; grid-row: span 3; }
+  .ds-tk__v { color: var(--text); }
+  .ds-tk__n { font-size: 12px; }
+  .ds-light-wrap { color: var(--text); }
+  .ds-misc { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 20px; font-size: var(--fs-xs); color: var(--text-mu); }
+  .ds-misc div { display: flex; justify-content: space-between; gap: 8px; border-bottom: var(--bw) solid var(--line); padding: 6px 0; }
+  .ds-type__row { display: grid; grid-template-columns: 200px 1fr; gap: var(--sp-5); align-items: baseline; padding: var(--sp-4) 0; border-bottom: var(--bw) solid var(--line); }
+  @media (max-width: 759px) { .ds-type__row { grid-template-columns: 1fr; } }
+  .ds-type__meta { display: grid; font-size: var(--fs-xs); color: var(--text-mu); }
+  .ds-type__sample { margin: 0; max-width: none; color: var(--text); }
+  .ds-t-display { font-size: var(--fs-display); font-weight: 600; letter-spacing: var(--tr-tight); line-height: var(--lh-tight); }
+  .ds-t-h1 { font-size: var(--fs-h1); font-weight: 600; letter-spacing: var(--tr-tight); line-height: var(--lh-tight); }
+  .ds-t-h2 { font-size: var(--fs-h2); font-weight: 600; letter-spacing: var(--tr-tight); line-height: var(--lh-tight); }
+  .ds-t-h3 { font-size: var(--fs-h3); font-weight: 600; letter-spacing: -0.02em; }
+  .ds-t-h4 { font-size: var(--fs-h4); font-weight: 600; }
+  .ds-t-lead { font-size: var(--fs-lead); color: var(--text-mu); }
+  .ds-t-body { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-mu); }
+  .ds-t-small { font-size: var(--fs-small); color: var(--text-mu); }
+  .ds-t-xs { font-size: var(--fs-xs); color: var(--text-mu); }
+  .ds-t-eyebrow { font-size: var(--fs-eyebrow); font-weight: 700; letter-spacing: var(--tr-eyebrow); text-transform: uppercase; color: var(--accent); }
+  .ds-weights { margin-top: var(--sp-5); max-width: none; color: var(--text); }
+  .ds-weights .w4 { font-weight: 400; } .ds-weights .w5 { font-weight: 500; } .ds-weights .w6 { font-weight: 600; } .ds-weights .w7 { font-weight: 700; }
+  .ds-weights .tnum { font-variant-numeric: tabular-nums; color: var(--text-mu); }
+  .ds-logo-mode { margin-top: var(--sp-6); }
+  .ds-logo-mode__head { display: flex; align-items: center; gap: var(--sp-4); margin-bottom: var(--sp-3); }
+  .ds-logo-mode__head .ds-h4 { margin: 0; }
+  .ds-logo-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 759px) { .ds-logo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ds-logo-cell { display: grid; place-items: center; gap: 10px; min-height: 150px; padding: 18px 8px; border-radius: var(--r-inner); background: var(--surface-1); border: var(--bw) solid var(--line); text-decoration: none; overflow: hidden; cursor: pointer; color: inherit; font: inherit; }
+  .ds-logo-cell--light { background: var(--brand-pearl); }
+  .ds-logo-cell .logo { max-width: 100%; height: auto; }
+  .ds-logo-cell__l { font-size: 12px; color: var(--text-mu); }
+  .ds-logo-cell--light .ds-logo-cell__l { color: var(--brand-muted); }
+  .ds-btn-grid { display: grid; gap: var(--sp-4); }
+  .ds-btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); }
+  .ds-btn-row > code { width: 28px; }
+  .ds-btn-cell { display: grid; justify-items: start; gap: 6px; font-size: 12px; color: var(--text-mu); }
+  .ds-hdr-bg { padding: 24px 12px; border-radius: var(--r-box); background: radial-gradient(60% 120% at 80% 0%, var(--glow), transparent 70%), var(--bg-1); border: var(--bw) solid var(--line); }
+  .ds-hdr-bg--tall { padding-bottom: 32px; }
+  .ds-sheet-demo .sheet { max-width: 430px; }
+  .ds-art-placeholder { display: grid; place-items: center; height: 100%; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 24px 24px; }
+  .ds-art-placeholder span { font-size: var(--fs-xs); color: var(--text-mu); background: var(--bg-1); padding: 4px 10px; border-radius: var(--r-pill); }
+  .ds-on-mesh { background-image: radial-gradient(60% 80% at 20% 20%, color-mix(in srgb, var(--brand-plum) 45%, transparent), transparent 70%); }
+  .ds-stat-eb { order: -1; margin-bottom: auto; }
+  .ds-span { min-height: 96px; justify-content: space-between; }
+  .ds-span span { font-size: var(--fs-h3); font-weight: 600; color: var(--text-mu); }
+  .ds-reveal-demo { --span: 4; --span-t: 12; }
+  .ds-code pre { margin: 0; max-height: 320px; overflow: auto; font-size: 12px; line-height: 1.5; padding: var(--sp-4); border-radius: var(--r-inner); background: var(--bg-0); }
+  .ds-code code { color: var(--text-mu); }
+  .ftr--demo .w { padding: 0; }
+</style>

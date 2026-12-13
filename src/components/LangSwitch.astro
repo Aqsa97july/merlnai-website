@@ -1,0 +1,22 @@
+---
+// Language switch: keeps the visitor on the same page via the slug map (falls back to home).
+import { t, path, other, type Lang, type RouteKey } from '../i18n';
+interface Props { lang: Lang; current?: RouteKey; size?: 'sm' | 'lg'; class?: string }
+const { lang, current, size = 'sm', class: cls } = Astro.props;
+const alt = other(lang);
+const target = t(alt);
+---
+<a class:list={['lang', `lang--${size}`, cls]} href={path(current ?? 'home', alt)} hreflang={alt} lang={alt}>
+  <span>{target.nav.langShort}</span><span class="sr-only"> {target.ui.langName}</span>
+</a>
+<style>
+  .lang {
+    display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap); min-height: var(--tap);
+    padding: 0 12px; border-radius: var(--r-pill); text-decoration: none;
+    font-size: var(--fs-eyebrow); font-weight: var(--fw-bold); letter-spacing: .12em; color: var(--text);
+    position: relative;
+  }
+  .lang::before { content: ""; position: absolute; inset: 8px 4px; border: var(--bw) solid var(--ui-border); border-radius: var(--r-pill); transition: border-color var(--dur-2); }
+  .lang:hover::before { border-color: var(--accent-bright); }
+  .lang--lg { font-size: var(--fs-small); min-width: 64px; }
+</style>

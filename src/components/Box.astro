@@ -1,0 +1,100 @@
+---
+// Box: the core primitive of the bento layout. Dark surface, 28 px radius, 1 px line, inner highlight.
+// variant: plain | glass | outline | scene | stat. `span` = columns of the 12-column grid (desktop),
+// `spanTablet` = columns at 760–1023 px (default: 12 if span > 6, else 6). Mobile is always 1 column.
+// `href` makes the whole box a link. `scene` = artwork (16:10) + title + one line + arrow link.
+type Variant = 'plain' | 'glass' | 'outline' | 'scene' | 'stat';
+interface Props {
+  variant?: Variant;
+  span?: number;
+  spanTablet?: number;
+  row?: number;
+  href?: string;
+  as?: 'div' | 'article' | 'li' | 'section' | 'aside';
+  title?: string;          // scene / stat
+  line?: string;           // scene: one line
+  linkText?: string;       // scene: arrow link label
+  level?: 2 | 3 | 4;       // heading level for title
+  rv?: boolean;            // scroll reveal
+  delay?: number;          // reveal delay (ms)
+  pad?: 'md' | 'lg' | 'none';
+  class?: string;
+  [key: `data-${string}`]: string | undefined;
+}
+const {
+  variant = 'plain', span = 12, spanTablet, row = 1, href, as = 'div', title, line, linkText, level = 3,
+  rv = false, delay = 0, pad = 'md', class: cls, ...data
+} = Astro.props;
+const Tag = href ? 'a' : as;
+const H = `h${level}` as 'h2' | 'h3' | 'h4';
+const st = (spanTablet ?? (span > 6 ? 12 : 6));
+const style = `--span:${span};--span-t:${st};--row:${row}${delay ? `;--d:${delay}ms` : ''}`;
+const interactive = !!href || variant === 'scene';
+const hasArt = Astro.slots.has('art');
+---
+<Tag class:list={['box', `box--${variant}`, `box--pad-${pad}`, interactive && 'box--interactive', rv && 'rv', cls]} href={href} style={style} data-spot={interactive ? '' : undefined} {...data}>
+  {variant === 'scene' ? (
+    <Fragment>
+      <div class="box__art" aria-hidden="true"><slot name="art" /></div>
+      <div class="box__body">
+        {title && <H class="box__title">{title}</H>}
+        {line && <p class="box__line">{line}</p>}
+        <slot />
+        {linkText && <span class="box__link">{linkText} <span class="box__arrow" aria-hidden="true">→</span></span>}
+      </div>
+    </Fragment>
+  ) : variant === 'stat' ? (
+    <Fragment>
+      {hasArt && <div class="box__art box__art--stat" aria-hidden="true"><slot name="art" /></div>}
+      {title && <H class="box__stat">{title}</H>}
+      {line && <p class="box__line">{line}</p>}
+      <slot />
+    </Fragment>
+  ) : (
+    <Fragment>{hasArt && <div class="box__art" aria-hidden="true"><slot name="art" /></div>}<slot /></Fragment>
+  )}
+</Tag>
+{interactive && <script>import '../scripts/box';</script>}
+
+<style is:global>
+  .box {
+    --box-pad: clamp(24px, 3vw, 36px);
+    position: relative; display: flex; flex-direction: column; isolation: isolate; overflow: hidden;
+    border-radius: var(--r-box); background: var(--surface-1); border: var(--bw) solid var(--line);
+    box-shadow: inset 1px 1px 0 var(--highlight);
+    color: var(--text); text-decoration: none; padding: var(--box-pad);
+    transition: transform var(--dur-3) var(--ease-out), border-color var(--dur-3) var(--ease-out), background-color var(--dur-3);
+  }
+  .box--pad-lg { --box-pad: clamp(28px, 5vw, 64px); }
+  .box--pad-none { padding: 0; }
+  .box > p:last-child, .box__body > p:last-child { margin-bottom: 0; }
+  .box--glass {
+    background: var(--surface-glass); border-color: color-mix(in srgb, var(--brand-white) 14%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3);
+  }
+  [data-theme="light"] .box--glass { border-color: color-mix(in srgb, var(--brand-white) 80%, transparent); }
+  .box--outline { background: transparent; border-color: var(--line-strong); box-shadow: none; }
+  .box--stat { justify-content: flex-end; min-height: 220px; }
+  .box__stat { font-size: clamp(28px, 3.4vw, 40px); letter-spacing: var(--tr-tight); margin-bottom: var(--sp-3); }
+  .box--scene { padding: 0; }
+  .box__art { position: relative; margin: calc(var(--box-pad) * -1) calc(var(--box-pad) * -1) var(--box-pad); overflow: hidden; }
+  .box--scene .box__art { margin: 0; aspect-ratio: 16 / 10; border-bottom: var(--bw) solid var(--line); background: var(--bg-1); }
+  .box__art--stat { position: absolute; inset: 0; margin: 0; z-index: -1; }
+  .box__body { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--box-pad); flex: 1; }
+  .box__title { font-size: var(--fs-h3); }
+  .box__line { margin: 0; color: var(--text-mu); }
+  .box__link { margin-top: auto; padding-top: var(--sp-4); display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-weight: var(--fw-semibold); font-size: var(--fs-small); }
+  .box__arrow { display: inline-block; transition: transform var(--dur-2) var(--ease-out); }
+
+  /* Interactive: border brightens, lift 4 px, pointer-following soft spotlight */
+  .box--interactive::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), var(--glow), transparent 60%);
+    transition: opacity var(--dur-3) var(--ease-out);
+  }
+  .box--interactive:hover, .box--interactive:focus-visible, .box--interactive:focus-within { border-color: var(--line-strong); transform: translateY(-4px); }
+  .box--interactive:hover::before, .box--interactive:focus-visible::before { opacity: .55; }
+  .box--interactive:hover .box__arrow, .box--interactive:focus-visible .box__arrow { transform: translateX(4px); }
+  a.box:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: var(--r-box); }
+  @media (prefers-reduced-motion: reduce) { .box--interactive:hover { transform: none; } }
+</style>

@@ -1,0 +1,6 @@
+# Netlify / Cloudflare Pages redirects (301 = permanent)
+/ /it/ 302 Language=it
+/ /en/ 302
+/en /en/ 301
+/it /it/ 301
+/index.html / 301

@@ -1,0 +1,9 @@
+---
+// Eyebrow: Lilac caps, 12 px, 700, +18 % tracking (Plum on the light theme via --accent).
+interface Props { as?: 'p' | 'div' | 'span'; rv?: boolean; class?: string }
+const { as: Tag = 'p', rv = false, class: cls } = Astro.props;
+---
+<Tag class:list={['eyebrow', rv && 'rv', cls]}><slot /></Tag>
+<style is:global>
+  .eyebrow { margin: 0 0 var(--sp-5); font-size: var(--fs-eyebrow); font-weight: var(--fw-bold); letter-spacing: var(--tr-eyebrow); text-transform: uppercase; color: var(--accent); max-width: none; }
+</style>

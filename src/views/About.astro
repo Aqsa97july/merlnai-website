@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
+import Box from '../components/Box.astro';
+import Heading from '../components/Heading.astro';
+import Blob from '../components/Blob.astro';
+import CtaBox from '../components/CtaBox.astro';
+import { t, path, type Lang } from '../i18n';
+import { breadcrumbs } from '../lib/schema';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang), p = s.about;
+---
+<Base lang={lang} route="about" title={p.title} description={p.description} jsonLd={[breadcrumbs(lang, 'about', p.crumb)]}>
+  <PageHero lang={lang} crumb={p.crumb} h1={p.h1} lead={p.lead} />
+  <Section pad="top-none">
+    <Box pad="lg" class="liquid rv">
+      <Blob />
+      <div>
+        <Heading level={2} text={p.why.h2} kinetic="reveal" />
+        <p>{p.why.body}</p>
+      </div>
+    </Box>
+  </Section>
+  <Section pad="top-none">
+    <ul class="bento list-reset">
+      {p.values.map((v, i) => (
+        <Box as="li" span={3} class="rv" delay={i * 100}>
+          <span class="clay-pebble" aria-hidden="true"></span>
+          <h3>{v.title}</h3>
+          <p class="mt-5">{v.body}</p>
+        </Box>
+      ))}
+    </ul>
+    <Box variant="outline" class="team-note rv"><p class="bracket">{p.teamNote}</p></Box>
+  </Section>
+  <CtaBox h2={s.ctaLeak.h2} body={s.ctaLeak.body} href={path('contact', lang)} button={s.ctaLeak.cta} />
+</Base>
+<style>
+  :global(.team-note) { margin-top: var(--grid-gap); }
+  :global(.team-note p) { margin: 0; max-width: none; }
+</style>

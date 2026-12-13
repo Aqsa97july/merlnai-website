@@ -1,0 +1,28 @@
+---
+// Accordion: native <details> (works without JS, keyboard friendly), plus icon rotates,
+// content fades/rises in on open (transform + opacity only). variant 'box' = each item is a box.
+// Items with an id can be opened from the URL hash (scripts/accordion.ts).
+import '../styles/accordion.css';
+interface Item { q: string; a?: string; id?: string }
+interface Props {
+  items?: Item[];
+  variant?: 'line' | 'box';
+  level?: 2 | 3 | 4;       // heading level wrapping each summary label (null = none)
+  plain?: boolean;          // no heading element around the summary text
+  rv?: boolean;
+  class?: string;
+}
+const { items = [], variant = 'line', level = 3, plain = true, rv = false, class: cls } = Astro.props;
+const H = `h${level}` as 'h2' | 'h3' | 'h4';
+const hasSlot = Astro.slots.has('default');
+---
+<div class:list={['acc', `acc--${variant}`, cls]}>
+  {items.map((it, i) => (
+    <details class:list={['acc__item', rv && 'rv']} id={it.id} style={rv ? `--d:${i * 60}ms` : undefined}>
+      <summary class="acc__sum">{plain ? <span class="acc__q">{it.q}</span> : <H class="acc__q">{it.q}</H>}<span class="acc__icon" aria-hidden="true"></span></summary>
+      <div class="acc__body">{it.a && <p>{it.a}</p>}</div>
+    </details>
+  ))}
+  {hasSlot && <slot />}
+</div>
+<script>import '../scripts/accordion';</script>

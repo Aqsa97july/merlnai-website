@@ -1,0 +1,7 @@
+---
+// Renders one or more JSON-LD objects (null entries are skipped). Builders: src/lib/schema.ts
+interface Props { data: (object | null | undefined)[] | object | null | undefined }
+const list = (Array.isArray(Astro.props.data) ? Astro.props.data : [Astro.props.data]).filter(Boolean) as object[];
+const json = (o: object) => JSON.stringify(o).replace(/</g, '\\u003c');
+---
+{list.map((o) => <script type="application/ld+json" set:html={json(o)} />)}

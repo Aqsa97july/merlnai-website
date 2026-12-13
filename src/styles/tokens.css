@@ -1,0 +1,117 @@
+/* Merln AI design tokens. Spec: docs/DESIGN_PROMPTS.md Appendix A (binding).
+ * Dark-first: :root is the dark theme. data-theme="light" (legal pages, blog articles) is the Pearl theme.
+ * "derived" = not a brand colour; a neutral or tint generated from the Pearl palette.
+ * Checked by tools/contrast.mjs (runs before every build). Do not hard-code colours elsewhere. */
+
+/* Instrument Sans, self-hosted: variable weight 400–700, width 100, Latin subset (tools/font.mjs). SIL OFL. */
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/fonts/instrument-sans-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA-02DC, U+2013-2014, U+2018-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2190-2193;
+}
+
+:root {
+  /* Brand palette "Pearl" (raw values; use the role tokens below in components) */
+  --brand-pearl: #F4F1F3;
+  --brand-white: #FFFFFF;
+  --brand-ink: #241A2B;      /* Aubergine Ink */
+  --brand-deep: #1B1221;
+  --brand-plum: #6B3F73;
+  --brand-lilac: #B79BB8;    /* Lilac Mist */
+  --brand-muted: #6E6275;
+  --brand-line: #E2DAE3;
+
+  /* ---- Dark theme (default) ---- */
+  color-scheme: dark;
+  --bg-0: #120C18;                      /* derived: page background */
+  --bg-1: var(--brand-deep);            /* brand deep: alternate sections */
+  --surface-1: var(--brand-ink);        /* brand Aubergine Ink: boxes */
+  --surface-2: #2D2236;                 /* derived: raised / hovered boxes */
+  --surface-glass: rgba(255,255,255,.08); /* derived: glass layers (8–14 % white) */
+  --line: rgba(183,155,184,.18);        /* derived: decorative box borders */
+  --line-strong: rgba(183,155,184,.40); /* derived: hovered borders */
+  --text: var(--brand-pearl);           /* brand Pearl: text */
+  --text-mu: #BFB2C6;                   /* derived: secondary text */
+  --accent: var(--brand-lilac);         /* brand Lilac: text accents, icons, lines, input borders */
+  --accent-bright: #CDB4CE;             /* derived: hover text */
+  --fill: var(--brand-plum);            /* brand Plum: buttons, glows. NEVER text on dark (≈2:1) */
+  --fill-hover: #7E4D88;                /* derived: button hover */
+  --on-fill: var(--brand-pearl);        /* text on --fill */
+  --glow: rgba(107,63,115,.55);         /* derived: glow and shadow */
+  --ui-border: var(--accent);           /* interactive boundaries (inputs, outline buttons, checkboxes): ≥3:1 */
+  --focus: var(--accent);               /* focus ring */
+  --highlight: rgba(244,241,243,.06);   /* derived: inner top-left highlight on boxes */
+  --shadow-ink: #000000;                /* derived: neutral shadow colour */
+  --scrim: rgba(18,12,24,.9);           /* derived: header glass / overlays */
+
+  /* ---- Typography (Instrument Sans only) ---- */
+  --font: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700;
+  --fs-display: clamp(42px, 7.2vw, 96px);
+  --fs-h1: clamp(40px, 6.5vw, 84px);    /* inner-page heroes */
+  --fs-h2: clamp(32px, 5vw, 60px);
+  --fs-h3: 24px;
+  --fs-h4: 20px;
+  --fs-lead: clamp(18px, 2vw, 22px);
+  --fs-body: 17px;
+  --fs-small: 15px;
+  --fs-xs: 13px;
+  --fs-eyebrow: 12px;
+  --lh-tight: 1.04; --lh-snug: 1.15; --lh-body: 1.55;
+  --tr-tight: -0.03em;                  /* headlines */
+  --tr-eyebrow: 0.18em;                 /* eyebrow caps */
+  --tr-wordmark: 0.14em;                /* MERLN wordmark */
+  --measure: 58ch;
+
+  /* ---- Shape and depth ---- */
+  --r-box: 28px;
+  --r-inner: 14px;
+  --r-pill: 999px;
+  --bw: 1px;
+  --shadow-box: 0 30px 80px -40px rgba(0,0,0,.6);
+  --shadow-glow: 0 14px 40px -12px var(--glow);
+
+  /* ---- Layout and rhythm ---- */
+  --container: 1180px;
+  --gutter: 24px;
+  --grid-gap: 20px;
+  --section-y: clamp(72px, 11vw, 140px);
+  --header-h: 64px;
+  --tap: 44px;                          /* minimum touch target */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
+
+  /* ---- Motion ---- */
+  --dur-1: 160ms; --dur-2: 280ms; --dur-3: 600ms; --dur-4: 1000ms;
+  --ease-out: cubic-bezier(.2,.7,.2,1);
+  --ease-in-out: cubic-bezier(.6,0,.2,1);
+  --stagger: 80ms;
+  --reveal-y: 24px; --reveal-dur: 900ms;
+}
+
+/* ---- Light theme: blog articles and legal pages ---- */
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-0: var(--brand-pearl);
+  --bg-1: var(--brand-pearl);
+  --surface-1: var(--brand-white);
+  --surface-2: var(--brand-white);
+  --surface-glass: rgba(255,255,255,.7);
+  --line: var(--brand-line);
+  --line-strong: var(--brand-lilac);
+  --text: var(--brand-ink);
+  --text-mu: var(--brand-muted);
+  --accent: var(--brand-plum);          /* on light, Plum is the accent and may be text */
+  --accent-bright: var(--brand-plum);
+  --fill: var(--brand-plum);
+  --fill-hover: #7E4D88;
+  --on-fill: var(--brand-pearl);
+  --glow: rgba(107,63,115,.35);
+  --ui-border: var(--brand-plum);       /* Lilac on white is ≈2:1, so light inputs use Plum */
+  --focus: var(--brand-plum);
+  --highlight: rgba(255,255,255,.6);
+  --scrim: rgba(244,241,243,.82);
+  --shadow-box: 0 24px 60px -34px rgba(107,63,115,.35);
+}

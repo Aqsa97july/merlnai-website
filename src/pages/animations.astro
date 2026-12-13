@@ -1,0 +1,23 @@
+
+---
+---
+
+<html lang="en">
+  <head>
+    <title>GSAP Test</title>
+  </head>
+  <body>
+    <h1 class="heading">Welcome to MERLN AI</h1>
+
+    <script>
+      import { gsap } from "gsap";
+
+      gsap.from(".heading", {
+        y: 80,
+        opacity: 0,
+        duration: 1.5,
+        ease: "power3.out",
+      });
+    </script>
+  </body>
+</html>

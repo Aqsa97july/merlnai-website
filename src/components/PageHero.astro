@@ -1,0 +1,32 @@
+---
+// Inner-page hero: breadcrumb, kinetic h1, one lead line.
+import Heading from './Heading.astro';
+import { t, path, type Lang } from '../i18n';
+interface Props { lang: Lang; crumb: string; h1: string; lead?: string }
+const { lang, crumb, h1, lead } = Astro.props;
+const s = t(lang);
+---
+<section class="phero">
+  <div class="w">
+    <nav class="crumbs" aria-label={s.a11y.breadcrumb}>
+      <ol><li><a href={path('home', lang)}>{s.crumbsHome}</a></li><li aria-current="page">{crumb}</li></ol>
+    </nav>
+    <Heading level={1} size="h1" kinetic="load" text={h1} delay={100} />
+    {lead && <p class="lead phero__lead">{lead}</p>}
+    <slot />
+  </div>
+</section>
+<style>
+  .phero { position: relative; padding: calc(var(--header-h) + clamp(72px, 10vw, 120px)) 0 clamp(48px, 7vw, 80px); }
+  .phero::before {
+    content: ""; position: absolute; inset: 0 0 auto; height: 520px; z-index: -1; pointer-events: none;
+    background: radial-gradient(50% 60% at 15% 0%, var(--glow), transparent 70%);
+    opacity: .6;
+  }
+  .phero :global(h1) { max-width: 16ch; }
+  .phero__lead { margin: var(--sp-5) 0 0; }
+  .crumbs ol { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 var(--sp-5); padding: 0; list-style: none; font-size: var(--fs-xs); color: var(--text-mu); }
+  .crumbs li + li::before { content: "/"; margin-right: 8px; color: var(--accent); }
+  .crumbs a { color: var(--text-mu); text-decoration: none; display: inline-flex; min-height: 24px; align-items: center; }
+  .crumbs a:hover { color: var(--text); text-decoration: underline; }
+</style>

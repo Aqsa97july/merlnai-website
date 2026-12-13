@@ -1,0 +1,25 @@
+---
+// Section: consistent vertical rhythm (clamp 72–140 px), container width, optional alternate tone.
+interface Props {
+  id?: string;
+  tone?: 'base' | 'alt';
+  width?: 'default' | 'narrow' | 'full';
+  pad?: 'default' | 'tight' | 'none' | 'top-none';
+  labelledby?: string;
+  class?: string;
+}
+const { id, tone = 'base', width = 'default', pad = 'default', labelledby, class: cls } = Astro.props;
+---
+<section id={id} class:list={['sec', `sec--${tone}`, `sec--pad-${pad}`, cls]} aria-labelledby={labelledby}>
+  {width === 'full' ? <slot /> : <div class:list={['w', width === 'narrow' && 'w--narrow']}><slot /></div>}
+</section>
+<style is:global>
+  .sec { position: relative; padding-block: var(--section-y); }
+  .sec--pad-tight { padding-block: calc(var(--section-y) * .5); }
+  .sec--pad-none { padding-block: 0; }
+  .sec--pad-top-none { padding-top: 0; }
+  .sec--alt { background: var(--bg-1); }
+  .w--narrow { max-width: 860px; }
+  .sec__head { margin-bottom: clamp(32px, 5vw, 56px); }
+  .sec__head .lead { margin-top: var(--sp-5); }
+</style>

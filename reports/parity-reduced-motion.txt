@@ -1,0 +1,16 @@
+sitemap: IDENTICAL (12 baseline URLs, 12 new)
+hreflang: 22 pages, 44 links checked, all reciprocal
+pixel diff (threshold 0.5% of pixels):
+  en-1440.png: 0.135% pixels differ
+  en-390.png: 0.437% pixels differ
+  en-768.png: 0.267% pixels differ
+  en_custom-solutions-1440.png: 0.000% pixels differ
+  en_custom-solutions-390.png: 0.000% pixels differ
+  en_custom-solutions-768.png: 0.000% pixels differ
+  it-1440.png: 0.139% pixels differ
+  it-390.png: 0.450% pixels differ
+  it-768.png: 0.279% pixels differ
+  it_soluzioni-su-misura-1440.png: 0.000% pixels differ
+  it_soluzioni-su-misura-390.png: 0.000% pixels differ
+  it_soluzioni-su-misura-768.png: 0.000% pixels differ
+RESULT: PARITY OK

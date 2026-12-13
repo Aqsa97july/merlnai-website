@@ -1,0 +1,92 @@
+/* Global base: reset, typography, layout primitives, reveal, focus, reduced motion.
+ * Colours, sizes and motion come from tokens.css only. Component styles live in each component. */
+
+*, *::before, *::after { box-sizing: border-box; }
+@view-transition { navigation: auto; }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 32px);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--bg-0);
+  color: var(--text);
+  font: var(--fw-regular) var(--fs-body)/var(--lh-body) var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  font-variant-numeric: tabular-nums;
+}
+img, svg, canvas, video { max-width: 100%; }
+img { height: auto; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: inherit; }
+::selection { background: var(--fill); color: var(--on-fill); }
+
+h1, h2, h3, h4 { font-weight: var(--fw-semibold); letter-spacing: var(--tr-tight); line-height: var(--lh-tight); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--fs-display); }
+h2 { font-size: var(--fs-h2); }
+h3 { font-size: var(--fs-h3); line-height: var(--lh-snug); letter-spacing: -0.02em; }
+h4 { font-size: var(--fs-h4); line-height: var(--lh-snug); letter-spacing: -0.01em; }
+p { margin: 0 0 1em; max-width: var(--measure); color: var(--text-mu); text-wrap: pretty; }
+em, i { font-style: normal; color: var(--accent); }
+ul, ol { padding-left: 1.2em; }
+
+/* Layout */
+.w { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+.bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--grid-gap); }
+.bento > * { grid-column: span 12; min-width: 0; }
+@media (min-width: 760px) { .bento > * { grid-column: span var(--span-t, 6); } }
+@media (min-width: 1024px) { .bento > * { grid-column: span var(--span, 12); grid-row: span var(--row, 1); } }
+.stack { display: grid; gap: var(--sp-5); }
+.row { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; }
+.center { text-align: center; }
+.center p, .center .row { margin-inline: auto; justify-content: center; }
+.lead { font-size: var(--fs-lead); color: var(--text-mu); max-width: 46ch; }
+
+/* Utilities */
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.skip {
+  position: absolute; left: var(--sp-3); top: -100px; z-index: 300;
+  background: var(--fill); color: var(--on-fill); padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-inner); font-weight: var(--fw-semibold); text-decoration: none;
+}
+.skip:focus { top: var(--sp-3); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+.bracket { color: var(--accent); }
+
+/* Reveal: content is visible without JavaScript; the hidden start state applies only once JS runs. */
+.js .rv { opacity: 0; transform: translateY(var(--reveal-y)); transition: opacity var(--reveal-dur) var(--ease-out), transform var(--reveal-dur) var(--ease-out); transition-delay: var(--d, 0ms); }
+.js .rv.in { opacity: 1; transform: none; }
+
+/* Kinetic type (Heading kinetic): words rise from a mask. SSR markup, no JS needed for the hero. */
+.kin .kw { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+.kin .kw > span { display: inline-block; }
+.js .kin[data-kinetic="load"] .kw > span,
+.js .kin.rv:not(.in) .kw > span { transform: translateY(110%); }
+.js .kin[data-kinetic="load"] .kw > span { animation: kin-rise var(--dur-4) var(--ease-out) forwards; animation-delay: calc(var(--i) * var(--stagger) + var(--kd, 150ms)); }
+.js .kin.rv { opacity: 1; transform: none; }
+.js .kin.rv .kw > span { transition: transform var(--dur-4) var(--ease-out); transition-delay: calc(var(--i) * var(--stagger)); }
+@keyframes kin-rise { to { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+  .js .rv { opacity: 1; transform: none; }
+  .js .kin .kw > span { transform: none !important; }
+}
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+[hidden] { display: none !important; }
+html.is-locked { overflow: hidden; }
+.main--light { background: var(--bg-0); color: var(--text); }
+.main--light .sec:last-child { padding-bottom: var(--section-y); }
+.list-reset { list-style: none; margin: 0; padding: 0; }
+.mt-auto { margin-top: auto; }
+.mt-5 { margin-top: var(--sp-5); }
+.pt-5 { padding-top: var(--sp-5); }

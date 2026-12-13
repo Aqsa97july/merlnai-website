@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/accordion.css';
+import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import CtaBox from '../components/CtaBox.astro';
+import { t, path, abs, type Lang } from '../i18n';
+import { breadcrumbs, service } from '../lib/schema';
+import { SOLUTION_IDS, type Group } from '../data/services';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang), p = s.solutions;
+const url = abs(path('solutions', lang));
+const services = p.groups.flatMap((g) => g.items.map((it, i) => service(lang, it.summary, `${it.title} ${it.does}`, `${url}#${SOLUTION_IDS[g.id as Group][i]}`)));
+---
+<Base lang={lang} route="solutions" title={p.title} description={p.description} jsonLd={[breadcrumbs(lang, 'solutions', p.crumb), ...services]}>
+  <PageHero lang={lang} crumb={p.crumb} h1={p.h1} lead={p.lead} />
+  {p.groups.map((g) => (
+    <Section id={g.id} pad="tight">
+      <Eyebrow rv>{g.eyebrow}</Eyebrow>
+      <div class="acc acc--box">
+        {g.items.map((it, i) => (
+          <details class="acc__item rv" id={SOLUTION_IDS[g.id as Group][i]}>
+            <summary class="acc__sum"><span class="acc__q">{it.summary}</span><span class="acc__icon" aria-hidden="true"></span></summary>
+            <div class="acc__body sol">
+              <h3 class="sol__title">{it.title}</h3>
+              <div class="sol__grid">
+                <div><p class="sol__label">{p.labels.problem}</p><p>{it.problem}</p></div>
+                <div><p class="sol__label">{p.labels.does}</p><p>{it.does}</p></div>
+                <div><p class="sol__label">{p.labels.get}</p><ul class="sol__list">{it.get.map((li) => <li>{li}</li>)}</ul></div>
+              </div>
+            </div>
+          </details>
+        ))}
+      </div>
+    </Section>
+  ))}
+  <CtaBox h2={p.cta.h2} href={path('custom', lang)} button={p.cta.button} />
+</Base>
+<script>import '../scripts/accordion';</script>
+<style>
+  .sol__title { font-size: var(--fs-h3); margin: 0 0 var(--sp-5); color: var(--text); }
+  .sol__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-5); }
+  @media (max-width: 859px) { .sol__grid { grid-template-columns: 1fr; } }
+  .sol__label { margin: 0 0 var(--sp-2); font-size: var(--fs-eyebrow); font-weight: var(--fw-bold); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  .sol__grid p:not(.sol__label) { margin: 0; }
+  .sol__list { margin: 0; padding: 0; list-style: none; }
+  .sol__list li { position: relative; padding: 4px 0 4px 20px; color: var(--text); }
+  .sol__list li::before { content: ""; position: absolute; left: 0; top: 15px; width: 10px; height: 2px; background: var(--accent); }
+</style>

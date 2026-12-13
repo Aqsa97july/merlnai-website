@@ -1,0 +1,23 @@
+---
+// Every localized page, generated from the slug map in src/i18n/routes.ts.
+import type { GetStaticPaths } from 'astro';
+import { ROUTES, LANGS, LEGAL_KEYS, type Lang, type RouteKey, type LegalKey } from '../i18n';
+import Home from '../views/Home.astro';
+import Solutions from '../views/Solutions.astro';
+import Custom from '../views/Custom.astro';
+import About from '../views/About.astro';
+import Blog from '../views/Blog.astro';
+import Contact from '../views/Contact.astro';
+import Legal from '../views/Legal.astro';
+
+export const getStaticPaths = (() =>
+  (Object.keys(ROUTES) as RouteKey[]).flatMap((key) =>
+    LANGS.map((lang) => ({ params: { path: ROUTES[key][lang].replace(/^\/|\/$/g, '') }, props: { lang, key } })),
+  )) satisfies GetStaticPaths;
+
+const { lang, key } = Astro.props as { lang: Lang; key: RouteKey };
+const views = { home: Home, solutions: Solutions, custom: Custom, about: About, blog: Blog, contact: Contact } as const;
+const isLegal = (LEGAL_KEYS as readonly string[]).includes(key);
+const View = isLegal ? null : views[key as keyof typeof views];
+---
+{isLegal ? <Legal lang={lang} page={key as LegalKey} /> : View && <View lang={lang} />}

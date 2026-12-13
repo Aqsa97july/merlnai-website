@@ -1,0 +1,85 @@
+---
+// Merln logo, inline SVG (animation needs the DOM). Geometry from brand/01-logos/svg (logo-paths.ts).
+// Never recolour, stretch, rotate or add shadows. Min lockup width 120 px, symbol 16 px.
+// Closed-ring rule: pathLength=1, dasharray 1.02, dashoffset 1.02 -> 0, then dasharray none.
+import { RING, M_PATH, LOCKUPS } from './logo-paths';
+
+export type LogoVariant = 'symbol' | 'horizontal' | 'stacked' | 'wordmark';
+export type LogoTone = 'color' | 'reversed' | 'ink' | 'white';
+export type LogoAnimate = 'none' | 'draw' | 'hover' | 'idle' | 'preloader';
+
+interface Props {
+  variant?: LogoVariant;
+  tone?: LogoTone;            // 'reversed' is the default on dark
+  animate?: LogoAnimate | LogoAnimate[];
+  height?: number;            // rendered height in px (width follows the aspect ratio)
+  once?: boolean;             // draw only on the first page of a session (header)
+  label?: string;             // set when the logo carries meaning: role="img" + aria-label
+  class?: string;
+}
+const { variant = 'horizontal', tone = 'reversed', animate = 'none', height = 34, once = false, label, class: cls } = Astro.props;
+const modes = (Array.isArray(animate) ? animate : [animate]).join(' ');
+
+const MIN_W = 120, MIN_SYMBOL = 16;
+const geo = variant === 'symbol'
+  ? { viewBox: '0 0 64 64', ring: null as string | null, wordTransform: null as string | null, word: null as string | null }
+  : LOCKUPS[variant];
+const [, , vbW, vbH] = geo.viewBox.split(/\s+/).map(Number);
+let h = height;
+if (variant === 'symbol') h = Math.max(h, MIN_SYMBOL);
+else if ((h * vbW) / vbH < MIN_W) h = Math.ceil((MIN_W * vbH) / vbW); // enforce minimum lockup width
+const w = Math.round((h * vbW) / vbH * 100) / 100;
+const showSymbol = variant !== 'wordmark';
+const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' as const };
+---
+<svg class:list={['logo', `logo--${tone}`, cls]} data-variant={variant} data-animate={modes} data-once={once ? '' : undefined}
+  width={w} height={h} viewBox={geo.viewBox} focusable="false" {...a11y}>
+  {showSymbol && (
+    <g transform={geo.ring ?? undefined}>
+      <circle class="lg-ring" pathLength="1" cx={RING.cx} cy={RING.cy} r={RING.r} fill="none" stroke-width={RING.sw} />
+      <path class="lg-m" pathLength="1" d={M_PATH} fill="none" stroke-width={RING.sw} stroke-miterlimit="10" />
+    </g>
+  )}
+  {geo.word && <path class="lg-word" transform={geo.wordTransform ?? undefined} d={geo.word} />}
+</svg>
+
+<style is:global>
+  .logo { display: block; flex: none; overflow: visible; }
+  .logo--color { --lg-ring: var(--brand-plum); --lg-m: var(--brand-ink); --lg-word: var(--brand-ink); }
+  .logo--reversed { --lg-ring: var(--brand-lilac); --lg-m: var(--brand-pearl); --lg-word: var(--brand-pearl); }
+  .logo--ink { --lg-ring: var(--brand-ink); --lg-m: var(--brand-ink); --lg-word: var(--brand-ink); }
+  .logo--white { --lg-ring: var(--brand-white); --lg-m: var(--brand-white); --lg-word: var(--brand-white); }
+  .lg-ring { stroke: var(--lg-ring); }
+  .lg-m { stroke: var(--lg-m); }
+  .lg-word { fill: var(--lg-word); }
+
+  /* draw: ring, then the M, then the wordmark fades in (once) */
+  .logo[data-animate~="draw"] .lg-ring { stroke-dasharray: 1.02; stroke-dashoffset: 1.02; animation: lg-draw 1.2s .15s var(--ease-in-out) forwards; }
+  .logo[data-animate~="draw"] .lg-m { stroke-dasharray: 1.02; stroke-dashoffset: 1.02; animation: lg-draw 1.1s .9s var(--ease-in-out) forwards; }
+  .logo[data-animate~="draw"] .lg-word { opacity: 0; animation: lg-fade .8s 1.7s var(--ease-out) forwards; }
+  /* once per session: the inline head script adds html.seen after the first page */
+  .seen .logo[data-once] .lg-ring, .seen .logo[data-once] .lg-m { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }
+  .seen .logo[data-once] .lg-word { animation: none; opacity: 1; }
+
+  /* preloader: same sequence, compressed (total under 2.2 s including the fade-out) */
+  .logo[data-animate~="preloader"] .lg-ring { stroke-dasharray: 1.02; stroke-dashoffset: 1.02; animation: lg-draw .9s .1s var(--ease-in-out) forwards; }
+  .logo[data-animate~="preloader"] .lg-m { stroke-dasharray: 1.02; stroke-dashoffset: 1.02; animation: lg-draw .8s .65s var(--ease-in-out) forwards; }
+
+  /* hover: the M re-draws on hover or keyboard focus of the logo or its link */
+  :is(a, button):is(:hover, :focus-visible) > .logo[data-animate~="hover"] .lg-m,
+  .logo[data-animate~="hover"]:hover .lg-m { animation: lg-redraw .9s var(--ease-in-out); }
+
+  /* idle: very slow ring pulse (hero only) */
+  .logo[data-animate~="idle"] .lg-ring { transform-box: fill-box; transform-origin: center; animation: lg-idle 6s ease-in-out 2s infinite; }
+  .logo[data-animate~="idle"][data-animate~="draw"] .lg-ring { animation: lg-draw 1.2s .15s var(--ease-in-out) forwards, lg-idle 6s ease-in-out 2s infinite; }
+
+  @keyframes lg-draw { 0% { stroke-dashoffset: 1.02; } 99% { stroke-dashoffset: 0; stroke-dasharray: 1.02; } 100% { stroke-dashoffset: 0; stroke-dasharray: none; } }
+  @keyframes lg-redraw { 0% { stroke-dasharray: 1.02; stroke-dashoffset: 1.02; } 99% { stroke-dasharray: 1.02; stroke-dashoffset: 0; } 100% { stroke-dasharray: none; stroke-dashoffset: 0; } }
+  @keyframes lg-fade { to { opacity: 1; } }
+  @keyframes lg-idle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .78; transform: scale(1.025); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .logo .lg-ring, .logo .lg-m { animation: none !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+    .logo .lg-word { animation: none !important; opacity: 1 !important; }
+  }
+</style>

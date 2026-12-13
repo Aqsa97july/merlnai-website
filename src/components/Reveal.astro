@@ -1,0 +1,7 @@
+---
+// Reveal: scroll-in wrapper (24 px rise + fade, 900 ms). Visible without JavaScript:
+// the hidden start state only applies under html.js, and never under reduced motion.
+interface Props { as?: 'div' | 'li' | 'p' | 'span'; delay?: number; class?: string }
+const { as: Tag = 'div', delay = 0, class: cls } = Astro.props;
+---
+<Tag class:list={['rv', cls]} style={delay ? `--d:${delay}ms` : undefined}><slot /></Tag>

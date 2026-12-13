@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
+import Box from '../components/Box.astro';
+import { t, type Lang } from '../i18n';
+import { breadcrumbs } from '../lib/schema';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const p = t(lang).blog;
+---
+<Base lang={lang} route="blog" title={p.title} description={p.description} jsonLd={[breadcrumbs(lang, 'blog', p.crumb)]}>
+  <PageHero lang={lang} crumb={p.crumb} h1={p.h1} lead={p.lead} />
+  <Section pad="top-none">
+    <ul class="bento list-reset">
+      {p.posts.map((post, i) => (
+        <Box as="li" span={4} spanTablet={i === 2 ? 12 : 6} pad="none" class="rv" delay={i * 100}>
+          <article class="post">
+            <img class="post-img" src={post.img} width="1200" height="630" loading="lazy" decoding="async" alt="" />
+            <div class="box__body">
+              <p class="post__tag">{post.tag}</p>
+              <h2 class="post__title">{post.title}</h2>
+              <p>{post.excerpt}</p>
+            </div>
+          </article>
+        </Box>
+      ))}
+    </ul>
+    <p class="post__soon rv">{p.soon}</p>
+  </Section>
+</Base>
+<style>
+  .post { display: flex; flex-direction: column; height: 100%; }
+  .post-img { border-bottom: var(--bw) solid var(--line); }
+  .post__tag { margin: 0; font-size: var(--fs-eyebrow); font-weight: var(--fw-bold); letter-spacing: .16em; color: var(--accent); }
+  .post__title { font-size: 22px; line-height: var(--lh-snug); letter-spacing: -0.02em; margin: 0; }
+  .post__soon { margin-top: var(--sp-6); }
+</style>

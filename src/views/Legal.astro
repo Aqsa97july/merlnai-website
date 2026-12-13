@@ -1,0 +1,28 @@
+---
+// Legal pages: light reading theme. Skeleton headings only until the lawyer-reviewed text arrives in
+// docs/copy/. Never write or paraphrase legal text here. Pages stay noindex (routes.ts).
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
+import Box from '../components/Box.astro';
+import { t, ROUTES, type Lang, type LegalKey } from '../i18n';
+import { breadcrumbs } from '../lib/schema';
+interface Props { lang: Lang; page: LegalKey }
+const { lang, page } = Astro.props;
+const l = t(lang).legal, p = l.pages[page];
+---
+<Base lang={lang} route={page} title={`${p.title} | Merln AI`} description={p.title} noindex={ROUTES[page].noindex} theme="light" jsonLd={[breadcrumbs(lang, page, p.title)]}>
+  <PageHero lang={lang} crumb={p.title} h1={p.title} lead={l.updated} />
+  <Section pad="top-none" width="narrow">
+    <Box variant="outline" class="legal-note"><p>{l.note}</p></Box>
+    <div class="prose">
+      {p.sections.map((h) => <Fragment><h2>{h}</h2><p>{l.empty}</p></Fragment>)}
+    </div>
+  </Section>
+</Base>
+<style>
+  :global(.legal-note) { margin-bottom: var(--sp-7); border-style: dashed; }
+  :global(.legal-note p) { margin: 0; color: var(--text); max-width: none; }
+  .prose h2 { font-size: 26px; letter-spacing: -0.02em; margin: var(--sp-7) 0 var(--sp-3); }
+  .prose p { color: var(--text-mu); }
+</style>

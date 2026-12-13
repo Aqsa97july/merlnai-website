@@ -1,0 +1,24 @@
+---
+// Closing call to action: one wide box with a single glow source and one primary button.
+import Box from './Box.astro';
+import Button from './Button.astro';
+import Heading from './Heading.astro';
+interface Props { h2: string; body?: string; href: string; button: string }
+const { h2, body, href, button } = Astro.props;
+---
+<section class="sec">
+  <div class="w">
+    <Box pad="lg" class="cta-box center rv">
+      <Heading level={2} text={h2} kinetic="reveal" class="cta-box__h" />
+      {body && <p class="cta-box__p">{body}</p>}
+      <div class="row"><Button href={href} size="lg" magnetic>{button}</Button></div>
+    </Box>
+  </div>
+</section>
+<style is:global>
+  .cta-box { align-items: center; padding-block: clamp(56px, 9vw, 120px); background: radial-gradient(60% 90% at 50% 120%, var(--glow), transparent 70%), var(--surface-1); }
+  .cta-box__h { max-width: 18ch; margin-inline: auto; }
+  .cta-box__p { margin: var(--sp-5) auto var(--sp-6); }
+  .cta-box .row { margin-top: var(--sp-6); }
+  .cta-box__p + .row { margin-top: 0; }
+</style>

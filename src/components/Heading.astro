@@ -1,0 +1,33 @@
+---
+// Heading with optional kinetic word rise. Words are split at build time (SSR-safe, no JS needed),
+// stay one text node per word inside a single heading so screen readers read it once,
+// and render static under reduced motion.
+// kinetic: 'load' (rises on page load, hero) | 'reveal' (rises when scrolled into view) | false
+interface Props {
+  level?: 1 | 2 | 3 | 4;
+  size?: 'display' | 'h1' | 'h2' | 'h3' | 'h4';
+  kinetic?: 'load' | 'reveal' | false;
+  text: string;
+  id?: string;
+  class?: string;
+  delay?: number; // ms before the first word (load mode)
+}
+const { level = 2, size, kinetic = false, text, id, class: cls, delay } = Astro.props;
+const Tag = `h${level}` as 'h1' | 'h2' | 'h3' | 'h4';
+const sz = size ?? (level === 1 ? 'display' : `h${level}`);
+const words = text.split(/\s+/).filter(Boolean);
+---
+{kinetic ? (
+  <Tag id={id} class:list={['hd', `hd--${sz}`, 'kin', kinetic === 'reveal' && 'rv', cls]} data-kinetic={kinetic} style={delay !== undefined ? `--kd:${delay}ms` : undefined}>
+    {words.map((w, i) => <Fragment><span class="kw"><span style={`--i:${i}`}>{w}</span></span>{i < words.length - 1 ? ' ' : ''}</Fragment>)}
+  </Tag>
+) : (
+  <Tag id={id} class:list={['hd', `hd--${sz}`, cls]}>{text}</Tag>
+)}
+<style is:global>
+  .hd--display { font-size: var(--fs-display); }
+  .hd--h1 { font-size: var(--fs-h1); }
+  .hd--h2 { font-size: var(--fs-h2); }
+  .hd--h3 { font-size: var(--fs-h3); }
+  .hd--h4 { font-size: var(--fs-h4); }
+</style>

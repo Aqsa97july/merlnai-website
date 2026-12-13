@@ -1,0 +1,162 @@
+---
+// Home: dark bento. Copy from src/i18n only. Existing animation styles kept, boxed and recoloured.
+// Scenes and robots (Appendix D) arrive in Prompt 2/3.
+import Base from '../layouts/Base.astro';
+import Section from '../components/Section.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import Heading from '../components/Heading.astro';
+import Box from '../components/Box.astro';
+import Button from '../components/Button.astro';
+import Accordion from '../components/Accordion.astro';
+import Blob from '../components/Blob.astro';
+import CtaBox from '../components/CtaBox.astro';
+import { t, path, type Lang } from '../i18n';
+import { organization, website, faqPage } from '../lib/schema';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang), h = s.home;
+const pad = (n: number) => String(n).padStart(2, '0');
+const isoSpans = [4, 4, 4, 6, 6];
+---
+<Base lang={lang} route="home" title={h.title} description={h.description} jsonLd={[organization(h.description), website(lang), faqPage(h.faq.items)]}>
+  <!-- 1. Hero: full-bleed, no box -->
+  <section class="hero">
+    <canvas class="hero__canvas" data-hero-canvas aria-hidden="true"></canvas>
+    <div class="w">
+      <Eyebrow class="fade-in" >{h.hero.eyebrow}</Eyebrow>
+      <Heading level={1} kinetic="load" text={h.hero.h1} />
+      <p class="lead hero__lead fade-in" style="--d:1.15s">{h.hero.lead}</p>
+      <div class="row fade-in" style="--d:1.35s">
+        <Button href={path('contact', lang)} size="lg" magnetic>{h.hero.cta}</Button>
+        <Button href={path('solutions', lang)} size="lg" variant="secondary">{h.hero.secondary}</Button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. "Every missed ___": one wide box, split-flap -->
+  <Section pad="tight">
+    <Box pad="lg" class="rv">
+      <p class="sr-only">{h.flap.label}</p>
+      <p class="flapline" aria-hidden="true">{h.flap.before} <span class="flap" data-flap={h.flap.words.join('|')}>{h.flap.words[0]}</span> {h.flap.after}</p>
+    </Box>
+  </Section>
+
+  <!-- 3. The problem: 4 boxes -->
+  <Section>
+    <Eyebrow rv>{h.problem.eyebrow}</Eyebrow>
+    <ul class="bento list-reset">
+      {h.problem.lines.map((l, i) => <Box as="li" span={6} rv delay={i * 80}><p class="pain">{l}</p></Box>)}
+    </ul>
+    <p class="pain-close rv">{h.problem.close}</p>
+  </Section>
+
+  <!-- 4. Three pillars: glass boxes over a drifting gradient mesh -->
+  <Section class="mesh">
+    <div class="sec__head">
+      <Eyebrow rv>{h.pillars.eyebrow}</Eyebrow>
+      <Heading level={2} kinetic="reveal" text={h.pillars.h2} />
+    </div>
+    <div class="bento">
+      {h.pillars.items.map((p, i) => (
+        <Box variant="glass" span={4} spanTablet={12} href={`${path('solutions', lang)}#${p.anchor}`} class="pillar glass-tilt rv" delay={i * 120}>
+          <span class="pillar__tag">{p.tag}</span>
+          <h3 class="mt-auto">{p.title}</h3>
+          <p class="pillar__strong">{p.strong}</p>
+          <p>{p.body}</p>
+          <span class="box__link">{h.pillars.explore}</span>
+        </Box>
+      ))}
+    </div>
+  </Section>
+
+  <!-- 5. How it works: 3 connected boxes, blueprint -->
+  <Section>
+    <div class="sec__head">
+      <Eyebrow rv>{h.how.eyebrow}</Eyebrow>
+      <Heading level={2} kinetic="reveal" text={h.how.h2} />
+    </div>
+    <svg class="bpline" viewBox="0 0 1000 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" vector-effect="non-scaling-stroke" d="M0 15H300l8-9 8 18 8-9H650l8-9 8 18 8-9H1000"/></svg>
+    <ol class="bento list-reset">
+      {h.how.steps.map((st, i) => (
+        <Box as="li" span={4} spanTablet={12} pad="none" class="bp-step rv" delay={i * 120}>
+          <div class="bp-art" aria-hidden="true">
+            <span class="bp-art__n">{h.how.stepLabel} {pad(i + 1)}</span>
+            <svg viewBox="0 0 100 60" preserveAspectRatio="none">{i === 0 ? <circle cx="50" cy="30" r="24" /> : i === 1 ? <path d="M10 50 L50 10 L90 50 Z" /> : <path d="M10 40 H40 V20 H70 V40 H90" />}</svg>
+          </div>
+          <div class="box__body"><h3>{st.title}</h3><p>{st.body}</p></div>
+        </Box>
+      ))}
+    </ol>
+  </Section>
+
+  <!-- 6. Industries: bento, isometric -->
+  <Section>
+    <div class="sec__head">
+      <Eyebrow rv>{h.industries.eyebrow}</Eyebrow>
+      <Heading level={2} kinetic="reveal" text={h.industries.h2} />
+    </div>
+    <ul class="bento list-reset">
+      {h.industries.items.map((it, i) => (
+        <Box as="li" span={isoSpans[i]} pad="none" class="rv" delay={i * 80}>
+          <div class="iso-art" aria-hidden="true"><div class="iso"><i></i><i></i><i></i></div></div>
+          <div class="box__body"><h3>{it.title}</h3><p>{it.body}</p></div>
+        </Box>
+      ))}
+    </ul>
+  </Section>
+
+  <!-- 7. Outcomes: holographic text + neon glow (one source at a time) -->
+  <Section>
+    <div class="sec__head">
+      <Eyebrow rv>{h.outcomes.eyebrow}</Eyebrow>
+      <Heading level={2} text={h.outcomes.h2} class="holo-text rv" />
+    </div>
+    <ul class="bento list-reset">
+      {h.outcomes.items.map((o, i) => (
+        <Box as="li" variant="stat" span={3} class="neon-box rv" delay={i * 100} data-n={String(i)}>
+          <span class="holo-scan" aria-hidden="true"></span>
+          <h3 class="box__stat holo-text">{o.title}</h3>
+          <p class="box__line">{o.body}</p>
+        </Box>
+      ))}
+    </ul>
+  </Section>
+
+  <!-- 8. Custom solutions: text box + ASCII artwork box -->
+  <Section>
+    <div class="bento">
+      <Box span={7} spanTablet={12} pad="lg" class="rv">
+        <Eyebrow>{h.custom.eyebrow}</Eyebrow>
+        <Heading level={2} size="h2" text={h.custom.h2} />
+        <p class="mt-5">{h.custom.body}</p>
+        <div class="row mt-auto pt-5"><Button href={path('custom', lang)}>{h.custom.cta}</Button></div>
+      </Box>
+      <Box span={5} spanTablet={12} pad="none" class="ascii-art rv" delay={120}><pre class="ascii" data-ascii aria-hidden="true"></pre></Box>
+    </div>
+  </Section>
+
+  <!-- 9. Mindset: one wide box, liquid morph -->
+  <Section>
+    <Box pad="lg" class="liquid rv">
+      <Blob />
+      <div>
+        <Heading level={2} text={h.mindset.h2} kinetic="reveal" />
+        <p>{h.mindset.body}</p>
+      </div>
+    </Box>
+  </Section>
+
+  <!-- 10. FAQ: accordion boxes -->
+  <Section width="narrow">
+    <div class="sec__head"><Heading level={2} text={h.faq.h2} kinetic="reveal" /></div>
+    <Accordion variant="box" items={h.faq.items} rv />
+  </Section>
+
+  <!-- 11. Final call to action -->
+  <CtaBox h2={s.ctaLeak.h2} body={s.ctaLeak.body} href={path('contact', lang)} button={s.ctaLeak.cta} />
+</Base>
+<script>import '../scripts/hero3d'; import '../scripts/flap'; import '../scripts/tilt'; import '../scripts/blueprint'; import '../scripts/ascii';</script>
+<style is:global>
+  .neon-box { --n: 0; }
+  .neon-box[data-n="1"] { --n: 1; } .neon-box[data-n="2"] { --n: 2; } .neon-box[data-n="3"] { --n: 3; }
+</style>

@@ -1,0 +1,7 @@
+Lighthouse 12, mobile emulation (4x CPU throttle, slow 4G), local http-server WITHOUT text compression.
+en             perf 98 | a11y 100 | best 100 | seo 100 | LCP 1.8 s | CLS 0 | TBT 50 ms
+en_solutions   perf 99 | a11y 100 | best 100 | seo 100 | LCP 1.8 s | CLS 0 | TBT 0 ms
+it             perf 82 | a11y 100 | best 100 | seo 100 | LCP 1.9 s | CLS 0 | TBT 610 ms
+it_contatti    perf 99 | a11y 100 | best 100 | seo 100 | LCP 1.7 s | CLS 0 | TBT 0 ms
+en performance, 3 runs: 98, 98, 97
+it performance, 3 runs: 94, 98, 98
