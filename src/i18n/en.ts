@@ -93,10 +93,18 @@ export const en = {
     description: 'AI voice agents, WhatsApp assistants, CRM and business systems that answer every lead and run your operations. Book a call.',
     hero: {
       eyebrow: 'Merln AI',
-      h1: 'Your business. Running while you sleep.',
-      lead: 'Merln builds AI that answers every call, follows up every lead and keeps your operations moving, so you grow without adding chaos.',
+      h1: 'AI for customer conversations. Software for your operations.',
+      lead: 'Voice agents, WhatsApp assistants, CRM and custom software—built around how your business works.',
       cta: 'Book a call',
-      secondary: 'See what we build',
+      secondary: 'Explore services',
+    },
+    flow: {
+      title: 'From enquiry to action.',
+      source: 'Call · WhatsApp · Web',
+      assistant: 'AI assistant',
+      outputs: ['Appointment', 'Team handoff'],
+      replay: 'Replay flow',
+      description: 'A customer enquiry reaches an AI assistant and can lead to an appointment or a handoff to the team.',
     },
     flap: {
       label: 'Every missed call is revenue walking out.',
@@ -157,8 +165,8 @@ export const en = {
     },
     custom: {
       eyebrow: 'Custom solutions',
-      h2: 'Do not see your problem here? Good. That is where we start.',
-      body: 'Most of our best work begins with a sentence like "we do this by hand and it is killing us." Tell us the process. We design the AI around it.',
+      h2: 'Custom software, built around your business.',
+      body: 'From internal systems to custom SaaS products, tell us what you need to build. We will shape the software around it.',
       cta: 'Describe your problem',
     },
     mindset: {

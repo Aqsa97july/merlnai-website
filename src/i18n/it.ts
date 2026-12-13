@@ -92,10 +92,18 @@ export const it: Dict = {
     description: "Agenti vocali, assistenti WhatsApp, CRM e gestionali con AI che rispondono ai tuoi clienti e fanno girare l'azienda. Prenota una call.",
     hero: {
       eyebrow: 'Merln AI',
-      h1: 'La tua azienda. Al lavoro anche mentre dormi.',
-      lead: 'Merln crea AI che risponde a ogni chiamata, segue ogni contatto e tiene in movimento le tue attività, così cresci senza aggiungere caos.',
+      h1: 'AI per parlare con i clienti. Software per gestire la tua azienda.',
+      lead: 'Agenti vocali, assistenti WhatsApp, CRM e software su misura, progettati intorno a come lavori.',
       cta: 'Prenota una call',
-      secondary: 'Scopri cosa costruiamo',
+      secondary: 'Scopri i servizi',
+    },
+    flow: {
+      title: 'Dalla richiesta all’azione.',
+      source: 'Chiamata · WhatsApp · Web',
+      assistant: 'Assistente AI',
+      outputs: ['Appuntamento', 'Passaggio al team'],
+      replay: 'Rivedi il flusso',
+      description: 'Una richiesta del cliente arriva a un assistente AI e può portare a un appuntamento o al passaggio della richiesta al team.',
     },
     flap: {
       label: 'Ogni chiamata persa è fatturato che esce dalla porta.',
@@ -156,8 +164,8 @@ export const it: Dict = {
     },
     custom: {
       eyebrow: 'Soluzioni su misura',
-      h2: 'Non trovi il tuo problema qui? Bene. È da lì che partiamo.',
-      body: 'I nostri lavori migliori nascono da una frase come "questa cosa la facciamo a mano e ci sta uccidendo". Raccontaci il processo. Noi progettiamo l\'AI intorno a lui.',
+      h2: 'Software su misura, costruito intorno alla tua azienda.',
+      body: 'Dai sistemi interni ai prodotti SaaS personalizzati: raccontaci cosa vuoi creare. Progettiamo il software intorno alle tue esigenze.',
       cta: 'Racconta il tuo problema',
     },
     mindset: {

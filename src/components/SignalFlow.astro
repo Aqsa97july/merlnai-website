@@ -1,0 +1,103 @@
+---
+import Box from './Box.astro';
+import Heading from './Heading.astro';
+interface Props {
+  title: string;
+  source: string;
+  assistant: string;
+  outputs: string[];
+  replay: string;
+  description: string;
+}
+const { title, source, assistant, outputs, replay, description } = Astro.props;
+---
+<Box as="section" pad="lg" class="signal-flow" data-signal-flow>
+  <div class="signal-flow__head">
+    <Heading level={2} text={title} id="signal-flow-title" />
+    <button class="signal-flow__replay" type="button" data-signal-replay>{replay}<span aria-hidden="true"> ↻</span></button>
+  </div>
+  <p class="sr-only">{description}</p>
+  <div class="signal-flow__diagram" aria-hidden="true">
+    <div class="signal-flow__node signal-flow__source" data-signal-node="source">
+      <span class="signal-flow__label">{source}</span>
+      <span class="signal-flow__glyph signal-flow__glyph--signal"><i></i><i></i><i></i></span>
+    </div>
+    <svg class="signal-flow__link" viewBox="0 0 180 40" preserveAspectRatio="none"><path d="M0 20 H180" /></svg>
+    <div class="signal-flow__node signal-flow__assistant" data-signal-node="assistant">
+      <span class="signal-flow__orb"><span>M</span></span>
+      <span class="signal-flow__label">{assistant}</span>
+    </div>
+    <svg class="signal-flow__link signal-flow__link--split" viewBox="0 0 180 40" preserveAspectRatio="none"><path d="M0 20 H70 V6 H180 M70 20 V34 H180" /></svg>
+    <div class="signal-flow__outputs">
+      {outputs.map((output, i) => <div class="signal-flow__node signal-flow__output" data-signal-node={`output-${i}`}><span class="signal-flow__check" aria-hidden="true">✓</span><span class="signal-flow__label">{output}</span></div>)}
+    </div>
+  </div>
+</Box>
+
+<script>
+  const flow = document.querySelector<HTMLElement>('[data-signal-flow]');
+  const replay = flow?.querySelector<HTMLButtonElement>('[data-signal-replay]');
+  const rm = matchMedia('(prefers-reduced-motion: reduce)');
+  let played = false;
+
+  const play = () => {
+    if (!flow || rm.matches) return;
+    flow.classList.remove('is-playing');
+    void flow.offsetWidth;
+    flow.classList.add('is-playing');
+    played = true;
+  };
+
+  if (flow && replay) {
+    replay.addEventListener('click', play);
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting && !played) play();
+        flow.classList.toggle('is-offscreen', !entry.isIntersecting);
+      }, { threshold: 0.25 });
+      observer.observe(flow);
+    }
+    document.addEventListener('visibilitychange', () => flow.classList.toggle('is-hidden', document.hidden));
+    rm.addEventListener?.('change', () => {
+      if (rm.matches) flow.classList.remove('is-playing');
+    });
+  }
+</script>
+
+<style is:global>
+  .signal-flow { gap: var(--sp-6); }
+  .signal-flow__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); }
+  .signal-flow__head h2 { font-size: clamp(26px, 3.5vw, 42px); }
+  .signal-flow__replay { min-height: var(--tap); padding: 0 var(--sp-4); border: 1px solid var(--ui-border); border-radius: var(--r-pill); color: var(--text); background: transparent; cursor: pointer; font-weight: var(--fw-semibold); }
+  .signal-flow__replay:hover { background: var(--surface-glass); border-color: var(--accent-bright); }
+  .signal-flow__diagram { display: grid; grid-template-columns: minmax(100px, 1fr) minmax(40px, .55fr) minmax(120px, 1fr) minmax(40px, .55fr) minmax(150px, 1.25fr); align-items: center; gap: 12px; }
+  .signal-flow__node { min-height: 84px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px; border: 1px solid var(--line-strong); border-radius: var(--r-inner); background: var(--bg-1); color: var(--text); text-align: center; }
+  .signal-flow__label { font-size: var(--fs-small); font-weight: var(--fw-semibold); }
+  .signal-flow__link { display: block; width: 100%; height: 40px; overflow: visible; }
+  .signal-flow__link path { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .signal-flow__link--split { height: 72px; }
+  .signal-flow__outputs { display: grid; gap: 10px; }
+  .signal-flow__output { min-height: 62px; justify-content: flex-start; text-align: left; }
+  .signal-flow__glyph { display: inline-flex; align-items: center; justify-content: center; gap: 3px; width: 28px; height: 28px; border-radius: 50%; background: var(--fill); }
+  .signal-flow__glyph i { width: 2px; height: 8px; border-radius: 2px; background: var(--on-fill); }
+  .signal-flow__glyph i:nth-child(2) { height: 14px; }
+  .signal-flow__orb { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--accent); border-radius: 50%; color: var(--text); font-weight: var(--fw-bold); font-size: var(--fs-xs); }
+  .signal-flow__check { display: grid; place-items: center; flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%; background: var(--fill); color: var(--on-fill); }
+  .signal-flow.is-playing [data-signal-node] { opacity: 0; transform: translateY(8px); animation: signal-node-in 520ms var(--ease-out) forwards; }
+  .signal-flow.is-playing [data-signal-node="source"] { animation-delay: 100ms; }
+  .signal-flow.is-playing [data-signal-node="assistant"] { animation-delay: 650ms; }
+  .signal-flow.is-playing [data-signal-node="output-0"] { animation-delay: 1200ms; }
+  .signal-flow.is-playing [data-signal-node="output-1"] { animation-delay: 1450ms; }
+  .signal-flow.is-offscreen [data-signal-node], .signal-flow.is-hidden [data-signal-node] { animation-play-state: paused; }
+  @keyframes signal-node-in { to { opacity: 1; transform: none; } }
+  @media (max-width: 700px) {
+    .signal-flow { padding: var(--sp-5); }
+    .signal-flow__head { align-items: flex-start; flex-direction: column; }
+    .signal-flow__diagram { grid-template-columns: 1fr; gap: 8px; }
+    .signal-flow__node { min-height: 62px; }
+    .signal-flow__link { width: 40px; height: 30px; margin-inline: auto; transform: rotate(90deg); }
+    .signal-flow__link--split { display: none; }
+    .signal-flow__outputs { grid-template-columns: 1fr 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .signal-flow.is-playing [data-signal-node] { opacity: 1; transform: none; animation: none; } }
+</style>
