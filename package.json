@@ -1,10 +1,12 @@
 {
   "name": "merln-ai-website",
   "private": true,
+  "packageManager": "npm@11.20.0",
   "scripts": {
     "dev": "astro dev --port 8080",
     "build": "node tools/contrast.mjs && astro build",
     "preview": "astro preview --port 8080",
+    "cf:deploy": "npm run build && wrangler deploy",
     "lint:html": "html-validate \"dist/**/*.html\"",
     "links": "npx --yes linkinator http://localhost:8080 --recurse",
     "a11y": "node tools/a11y.mjs http://localhost:8080 reports/axe.txt",
@@ -22,7 +24,8 @@
     "pixelmatch": "^8.0.0",
     "playwright": "^1.65.1",
     "pngjs": "^7.0.0",
-    "subset-font": "^2.9.0"
+    "subset-font": "^2.9.0",
+    "wrangler": "4.173.1"
   },
   "dependencies": {
     "astro": "^7.5.0",

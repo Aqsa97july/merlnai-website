@@ -1,6 +1,5 @@
-# Netlify / Cloudflare Pages redirects (301 = permanent)
-/ /it/ 302 Language=it
-/ /en/ 302
+# Workers Static Assets does not support language-conditioned redirects.
+# Keep / on index.html so its localized browser-language redirect can run.
 /en /en/ 301
 /it /it/ 301
 /index.html / 301
