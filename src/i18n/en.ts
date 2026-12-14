@@ -46,6 +46,7 @@ export const en = {
     accessibility: 'Accessibility Statement',
     legalNotice: 'Legal Notice',
     manageCookies: 'Manage cookies',
+    liteMode: 'Lite motion',
     // Legal line. {legalName} etc. come from site.config.ts or the placeholders below.
     legal: '© {year} {legalName}. Registered office: {address}. VAT no. {vat}. {rea}',
   },
@@ -102,6 +103,14 @@ export const en = {
       lead: 'From customer conversations to everyday operations, we build tools around the way you work.',
       cta: 'Book a call',
       secondary: 'Explore solutions',
+      honesty: 'You are always told when you talk to an AI.',
+    },
+    loom: {
+      description: 'Calls, messages, enquiries and orders enter a connected AI workflow and resolve into bookings, qualified leads, quotes or updated systems.',
+      inputs: ['Call', 'Message', 'Enquiry', 'Order'],
+      outcomes: ['Booked', 'Qualified', 'Quoted', 'Updated'],
+      feed: ['Call answered', 'Booked', 'CRM updated'],
+      stage: 'Signal Loom, a live illustration of customer requests moving through an AI workflow.',
     },
     flow: {
       title: 'From enquiry to action.',

@@ -23,10 +23,10 @@ const links: { label: string; href: string; route?: RouteKey }[] = [
 ];
 const sheetOpen = demo === 'sheet';
 ---
-<header class:list={['hdr', demo && 'hdr--demo', (demo === 'solid' || solid) && 'is-solid']} data-header={demo ? undefined : ''} data-solid={solid ? '' : undefined} data-demo={demo}>
+<header class:list={['hdr', demo && 'hdr--demo', current === 'home' && 'hdr--home', (demo === 'solid' || solid) && 'is-solid']} data-header={demo ? undefined : ''} data-solid={solid ? '' : undefined} data-demo={demo}>
   <div class="hdr__bar">
     <a class="hdr__brand" href={path('home', lang)} aria-label={s.a11y.brand}>
-      <Logo variant="horizontal" tone="reversed" height={32} animate={demo ? 'hover' : ['draw', 'hover']} once />
+      <Logo variant="horizontal" tone={current === 'home' ? 'ink' : 'reversed'} height={32} animate={demo ? 'hover' : ['draw', 'hover']} once />
     </a>
     <nav class="hdr__nav" aria-label={s.a11y.mainNav}>
       <ul>
@@ -43,9 +43,9 @@ const sheetOpen = demo === 'sheet';
   </div>
 </header>
 
-<div class:list={['sheet', demo && 'sheet--demo']} id={`${id}-sheet`} role="dialog" aria-modal={demo ? 'false' : 'true'} aria-label={s.a11y.menu} hidden={!sheetOpen} data-sheet>
+<div class:list={['sheet', demo && 'sheet--demo', current === 'home' && 'sheet--home']} id={`${id}-sheet`} role="dialog" aria-modal={demo ? 'false' : 'true'} aria-label={s.a11y.menu} hidden={!sheetOpen} data-sheet>
   <div class="sheet__top">
-    <Logo variant="horizontal" tone="reversed" height={32} />
+    <Logo variant="horizontal" tone={current === 'home' ? 'ink' : 'reversed'} height={32} />
     <button class="sheet__close" type="button" aria-label={s.ui.closeMenu} data-sheet-close>
       <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 5l12 12M17 5 5 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
@@ -83,6 +83,9 @@ const sheetOpen = demo === 'sheet';
     -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
     box-shadow: var(--shadow-box);
   }
+  .hdr--home { --text:var(--brand-ink); --text-mu:var(--brand-muted); --accent:var(--brand-plum); --ui-border:var(--brand-ink); --focus:var(--brand-plum); --scrim:rgba(244,241,243,.94); }
+  .hdr--home .hdr__bar { border-color:rgba(36,26,43,.14); background:rgba(244,241,243,.78); -webkit-backdrop-filter:blur(14px) saturate(1.1); backdrop-filter:blur(14px) saturate(1.1); }
+  .hdr--home.is-solid .hdr__bar { background:var(--scrim); border-color:rgba(36,26,43,.14); box-shadow:0 14px 38px -28px rgba(36,26,43,.35); }
   .hdr__brand { display: inline-flex; align-items: center; min-height: var(--tap); border-radius: 10px; }
   .hdr__nav { margin-inline: auto; }
   .hdr__nav ul { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; }
@@ -109,6 +112,7 @@ const sheetOpen = demo === 'sheet';
   /* Mobile navigation becomes a focus-trapped full-screen sheet when JS is available. */
   @media (max-width: 899px) {
     .hdr__bar { flex-wrap: wrap; padding-left: 16px; border-radius: var(--r-box); }
+    .hdr--home .hdr__nav, .hdr--home :global(.hdr__lang) { display:none; }
     :global(.js) .hdr:not(.hdr--demo) .hdr__nav,
     :global(.js) .hdr:not(.hdr--demo) :global(.hdr__lang) { display: none; }
     .hdr__nav { order: 3; width: 100%; margin: 0; }
@@ -124,6 +128,7 @@ const sheetOpen = demo === 'sheet';
     padding: 20px var(--gutter) calc(24px + env(safe-area-inset-bottom, 0px));
     background: var(--bg-0); overflow-y: auto; overscroll-behavior: contain;
   }
+  .sheet--home { --bg-0:var(--brand-pearl); --text:var(--brand-ink); --text-mu:var(--brand-muted); --accent:var(--brand-plum); --ui-border:var(--brand-ink); --focus:var(--brand-plum); }
   .sheet[hidden] { display: none; }
   .sheet--demo { position: relative; inset: auto; z-index: 1; min-height: 640px; border-radius: var(--r-box); border: var(--bw) solid var(--line); }
   .sheet__top { display: flex; align-items: center; justify-content: space-between; min-height: var(--header-h); }

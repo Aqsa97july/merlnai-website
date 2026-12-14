@@ -2,7 +2,7 @@
 import Accordion from '../components/Accordion.astro';
 import Button from '../components/Button.astro';
 import Heading from '../components/Heading.astro';
-import HeroMotion from '../components/HeroMotion.astro';
+import Hero from '../components/hero/Hero.tsx';
 import Logo from '../components/Logo.astro';
 import Reveal from '../components/Reveal.astro';
 import SignalFlow from '../components/SignalFlow.astro';
@@ -13,64 +13,12 @@ import { organization, website } from '../lib/schema';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const s = t(lang), h = s.home;
-const channels = h.flow.source.split(' · ');
+const h = t(lang).home;
 const faqItems = h.faq.items.filter((item) => !item.a.startsWith('['));
 ---
 <Base lang={lang} route="home" title={h.title} description={h.description} jsonLd={[organization(h.description), website(lang)]}>
   <div class="home-page">
-    <section class="home-hero" aria-labelledby="home-title">
-      <div class="home-hero__atmosphere" aria-hidden="true"></div>
-      <div class="w home-hero__layout">
-        <div class="home-hero__copy">
-          <p class="home-eyebrow home-hero__eyebrow"><span></span>{h.hero.eyebrow}</p>
-          <Heading level={1} id="home-title" kinetic="load" text={h.hero.h1} class="home-hero__title" />
-          <p class="home-hero__lead">{h.hero.lead}</p>
-          <div class="home-hero__actions">
-            <Button href={path('contact', lang)} size="lg" arrow={false}>{h.hero.cta}</Button>
-            <Button href={path('solutions', lang)} variant="ghost">{h.hero.secondary}</Button>
-          </div>
-          <a class="home-hero__scroll" href="#home-friction">
-            <span class="home-hero__scroll-mark" aria-hidden="true"><i></i></span>
-            <span>{lang === 'en' ? 'Explore the system' : 'Esplora il sistema'}</span>
-          </a>
-        </div>
-
-        <div class="home-hero__visual" role="img" aria-label={h.flow.description}>
-          <HeroMotion />
-          <div class="home-hero__visual-top" aria-hidden="true"><span>MERLN / SYSTEM 01</span><span>INPUT <i></i> ROUTE <i></i> ACTION</span></div>
-          <svg class="home-hero__network" viewBox="0 0 760 500" fill="none" aria-hidden="true">
-            <defs>
-              <radialGradient id="coreGlow"><stop stop-color="#B79BB8" stop-opacity=".38"/><stop offset="1" stop-color="#6B3F73" stop-opacity="0"/></radialGradient>
-              <linearGradient id="routeGlow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#B79BB8" stop-opacity=".15"/><stop offset=".5" stop-color="#DCC7DE" stop-opacity=".82"/><stop offset="1" stop-color="#B79BB8" stop-opacity=".16"/></linearGradient>
-            </defs>
-            <circle cx="380" cy="250" r="192" fill="url(#coreGlow)" />
-            <circle class="home-hero__orbit home-hero__orbit--outer" cx="380" cy="250" r="171" />
-            <circle class="home-hero__orbit home-hero__orbit--inner" cx="380" cy="250" r="130" />
-            <path class="home-hero__route" d="M80 110H205C260 110 273 205 320 220M80 250H318M80 390H205C260 390 273 295 320 280" />
-            <path class="home-hero__route home-hero__route--out" d="M440 220C487 205 500 110 555 110H680M442 250H680M440 280C487 295 500 390 555 390H680" />
-            <path class="home-hero__pulse" d="M80 110H205C260 110 273 205 320 220M80 250H318M80 390H205C260 390 273 295 320 280M440 220C487 205 500 110 555 110H680M442 250H680M440 280C487 295 500 390 555 390H680" />
-            <circle class="home-hero__spark home-hero__spark--a" cx="205" cy="110" r="4" />
-            <circle class="home-hero__spark home-hero__spark--b" cx="318" cy="250" r="4" />
-            <circle class="home-hero__spark home-hero__spark--c" cx="555" cy="390" r="4" />
-          </svg>
-          <div class="home-hero__channels" aria-hidden="true">
-            {channels.map((channel, i) => <span class:list={['home-hero__chip', `home-hero__chip--${i + 1}`]}>{channel}<i></i></span>)}
-          </div>
-          <div class="home-hero__core" aria-hidden="true">
-            <span class="home-hero__core-ring home-hero__core-ring--one"></span>
-            <span class="home-hero__core-ring home-hero__core-ring--two"></span>
-            <Logo variant="symbol" tone="reversed" height={68} animate="idle" />
-            <span class="home-hero__core-name">{h.flow.assistant}</span>
-          </div>
-          <div class="home-hero__outputs" aria-hidden="true">
-            {h.flow.outputs.map((output, i) => <span class:list={['home-hero__chip', `home-hero__output--${i + 1}`]}>{output}<i></i></span>)}
-          </div>
-          <p class="home-hero__caption" aria-hidden="true">{lang === 'en' ? 'A request becomes a next step' : 'Una richiesta diventa il prossimo passo'}</p>
-          <span class="home-hero__index" aria-hidden="true">01 — 03</span>
-        </div>
-      </div>
-    </section>
+    <Hero lang={lang} client:load />
 
     <section class="home-section home-section--light home-friction" aria-labelledby="home-friction-title" id="home-friction">
       <div class="w home-friction__layout">
@@ -293,8 +241,9 @@ const faqItems = h.faq.items.filter((item) => !item.a.startsWith('['));
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const finePointer = matchMedia('(pointer: fine)');
 
-    if (page && hero && visual && !reducedMotion.matches) {
+    if (page && !reducedMotion.matches) {
       const context = gsap.context(() => {
+        if (hero && visual) {
         page.classList.add('home-motion-ready');
         const headlineWords = hero.querySelectorAll('.home-hero__title .kw > span');
         const timeline = gsap.timeline({ defaults: { ease: 'power3.out' } });
@@ -325,6 +274,7 @@ const faqItems = h.faq.items.filter((item) => !item.a.startsWith('['));
           visual.addEventListener('pointermove', parallax, { passive: true });
           visual.addEventListener('pointerleave', reset, { passive: true });
           window.addEventListener('astro:before-swap', () => { visual.removeEventListener('pointermove', parallax); visual.removeEventListener('pointerleave', reset); }, { once: true });
+        }
         }
 
         if (story) {

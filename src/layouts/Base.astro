@@ -14,6 +14,8 @@ import { site } from '../site.config';
 interface Props {
   lang: Lang;
   route?: RouteKey;          // undefined = 404 or a page outside the slug map
+  headerCurrent?: RouteKey;
+  footerCurrent?: RouteKey;
   title: string;
   description: string;
   noindex?: boolean;
@@ -22,7 +24,7 @@ interface Props {
   canonicalPath?: string;
   alternatesOff?: boolean;
 }
-const { lang, route, title, description, noindex = false, jsonLd = [], theme = 'dark', canonicalPath, alternatesOff } = Astro.props;
+const { lang, route, headerCurrent, footerCurrent, title, description, noindex = false, jsonLd = [], theme = 'dark', canonicalPath, alternatesOff } = Astro.props;
 const s = t(lang);
 const analytics = site.analyticsSrc;
 ---
@@ -42,9 +44,9 @@ const analytics = site.analyticsSrc;
 <body>
 <a class="skip" href="#main">{s.a11y.skip}</a>
 <Preloader />
-<Header lang={lang} current={route} solid={theme === 'light'} />
+<Header lang={lang} current={headerCurrent ?? route} solid={theme === 'light'} />
 <main id="main" data-theme={theme === 'light' ? 'light' : undefined} class:list={[theme === 'light' && 'main--light']}><slot /></main>
-<Footer lang={lang} current={route} />
+<Footer lang={lang} current={footerCurrent ?? route} />
 <CookieBanner lang={lang} />
 <script>import '../scripts/reveal';</script>
 </body>

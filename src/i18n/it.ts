@@ -47,6 +47,7 @@ export const it: Dict = {
     accessibility: 'Dichiarazione di accessibilità',
     legalNotice: 'Note legali',
     manageCookies: 'Gestisci i cookie',
+    liteMode: 'Animazioni leggere',
     legal: '© {year} {legalName}. Sede legale: {address}. P.IVA {vat}. {rea}',
   },
   placeholders: {
@@ -101,6 +102,14 @@ export const it: Dict = {
       lead: 'Dalle conversazioni con i clienti alle attività quotidiane, creiamo strumenti adatti al tuo modo di lavorare.',
       cta: 'Prenota una call',
       secondary: 'Scopri le soluzioni',
+      honesty: 'Saprai sempre quando stai parlando con un’AI.',
+    },
+    loom: {
+      description: 'Chiamate, messaggi, richieste e ordini entrano in un flusso AI connesso e diventano appuntamenti, contatti qualificati, preventivi o sistemi aggiornati.',
+      inputs: ['Chiamata', 'Messaggio', 'Richiesta', 'Ordine'],
+      outcomes: ['Prenotato', 'Qualificato', 'Preventivo', 'Aggiornato'],
+      feed: ['Chiamata risposta', 'Prenotato', 'CRM aggiornato'],
+      stage: 'Signal Loom, illustrazione animata delle richieste dei clienti elaborate da un flusso AI.',
     },
     flow: {
       title: 'Dalla richiesta all’azione.',

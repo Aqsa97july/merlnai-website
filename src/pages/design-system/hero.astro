@@ -1,0 +1,26 @@
+---
+import Hero from '../../components/hero/Hero';
+import Base from '../../layouts/Base.astro';
+import { t } from '../../i18n';
+
+const copy = t('en').home;
+---
+<Base lang="en" title="Hero motion preview | Merln AI" description="A private preview of the Merln AI Signal Loom hero across capability tiers." noindex theme="light" headerCurrent="home" footerCurrent="home" alternatesOff>
+  <nav class="hero-preview" aria-label="Hero rendering preview">
+    <strong>Signal Loom / Preview</strong>
+    <div>
+      <a href="?tier=full">Full</a>
+      <a href="?tier=standard">Standard</a>
+      <a href="?tier=lite">Lite</a>
+      <a href="?tier=reduced">Reduced motion</a>
+    </div>
+  </nav>
+  <Hero lang="en" preview client:load />
+</Base>
+<style>
+  .hero-preview { position:relative; z-index:5; display:flex; justify-content:space-between; align-items:center; gap:16px; padding:90px max(24px,calc((100vw - var(--container))/2)) 14px; color:var(--brand-ink); background:var(--brand-white); border-bottom:1px solid var(--brand-line); font-size:13px; }
+  .hero-preview div { display:flex; flex-wrap:wrap; gap:8px; }
+  .hero-preview a { display:inline-flex; align-items:center; min-height:36px; padding:0 12px; border:1px solid var(--brand-plum); border-radius:999px; color:var(--brand-plum); text-decoration:none; }
+  .hero-preview a:focus-visible { outline:3px solid var(--brand-plum); outline-offset:2px; }
+  @media(max-width:600px) { .hero-preview { align-items:flex-start; flex-direction:column; } }
+</style>

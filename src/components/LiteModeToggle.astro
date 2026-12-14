@@ -1,0 +1,23 @@
+---
+interface Props { label: string }
+const { label } = Astro.props;
+---
+<button class="ftr__ck lite-toggle" type="button" data-lite-toggle aria-pressed="false">{label}</button>
+<script is:inline>
+  (() => {
+    const button = document.querySelector('[data-lite-toggle]');
+    const sync = (enabled) => {
+      document.documentElement.classList.toggle('lite-mode', enabled);
+      button?.setAttribute('aria-pressed', String(enabled));
+    };
+    let enabled = false;
+    try { enabled = localStorage.getItem('merln-lite-mode') === 'true'; } catch {}
+    sync(enabled);
+    button?.addEventListener('click', () => {
+      enabled = !enabled;
+      try { localStorage.setItem('merln-lite-mode', String(enabled)); } catch {}
+      sync(enabled);
+      window.dispatchEvent(new CustomEvent('merln:lite-mode', { detail: { enabled } }));
+    });
+  })();
+</script>
