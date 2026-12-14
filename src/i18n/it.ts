@@ -186,6 +186,12 @@ export const it: Dict = {
         { q: "E se l'AI non sa rispondere?", a: 'Passa la richiesta a una persona o fissa una richiamata, con un riepilogo chiaro, così nessuno chiede due volte la stessa cosa.' },
       ],
     },
+    closing: {
+      eyebrow: 'Il prossimo passo',
+      h2: 'Raccontaci cosa vuoi far funzionare meglio.',
+      body: 'Parlaci del processo, della domanda o del percorso cliente che vuoi migliorare. Partiamo dal problema.',
+      cta: 'Parla con Merln',
+    },
   },
 
   ctaLeak: {

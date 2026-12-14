@@ -187,6 +187,12 @@ export const en = {
         { q: 'What if the AI cannot handle a request?', a: 'It hands over to a person or books a callback, with a clear summary so nobody asks twice.' },
       ],
     },
+    closing: {
+      eyebrow: 'Your next step',
+      h2: 'Tell us what should work better.',
+      body: 'Share the process, question, or customer journey you want to improve. We can start with the problem.',
+      cta: 'Talk to Merln',
+    },
   },
 
   // Shared closing call to action (home, about).

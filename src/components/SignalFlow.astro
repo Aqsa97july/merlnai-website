@@ -8,12 +8,13 @@ interface Props {
   outputs: string[];
   replay: string;
   description: string;
+  showTitle?: boolean;
 }
-const { title, source, assistant, outputs, replay, description } = Astro.props;
+const { title, source, assistant, outputs, replay, description, showTitle = true } = Astro.props;
 ---
 <Box as="section" pad="lg" class="signal-flow" data-signal-flow>
   <div class="signal-flow__head">
-    <Heading level={2} text={title} id="signal-flow-title" />
+    {showTitle && <Heading level={2} text={title} id="signal-flow-title" />}
     <button class="signal-flow__replay" type="button" data-signal-replay>{replay}<span aria-hidden="true"> ↻</span></button>
   </div>
   <p class="sr-only">{description}</p>
