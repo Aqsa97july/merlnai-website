@@ -1,0 +1,89 @@
+---
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const files = {
+  poster: '/assets/motion/hero/merln-hero-poster.webp',
+  mobilePoster: '/assets/motion/hero/merln-hero-mobile-poster.webp',
+  desktopWebm: '/assets/motion/hero/merln-hero-desktop.webm',
+  desktopMp4: '/assets/motion/hero/merln-hero-desktop.mp4',
+  mobileWebm: '/assets/motion/hero/merln-hero-mobile.webm',
+  mobileMp4: '/assets/motion/hero/merln-hero-mobile.mp4',
+};
+const exists = (asset: string) => existsSync(fileURLToPath(new URL(`../../public${asset}`, import.meta.url)));
+const posterAvailable = exists(files.poster);
+const mobilePosterAvailable = exists(files.mobilePoster);
+const desktopSources = [
+  { path: files.desktopWebm, type: 'video/webm' },
+  { path: files.desktopMp4, type: 'video/mp4' },
+].filter((source) => exists(source.path));
+const sources = [
+  { path: files.mobileWebm, type: 'video/webm', media: '(max-width: 760px)' },
+  { path: files.mobileMp4, type: 'video/mp4', media: '(max-width: 760px)' },
+  ...desktopSources,
+].filter((source) => exists(source.path));
+const videoAvailable = posterAvailable && desktopSources.length > 0;
+---
+
+{(posterAvailable || videoAvailable) && <div class="hero-cinematic" data-cinematic-media aria-hidden="true">
+  <picture class="hero-cinematic__poster">
+    {mobilePosterAvailable && <source media="(max-width: 760px)" srcset={files.mobilePoster} type="image/webp" />}
+    <img src={files.poster} alt="" decoding="async" fetchpriority="high" />
+  </picture>
+  {videoAvailable && <video class="hero-cinematic__video" muted autoplay loop playsinline preload="none" poster={files.poster} tabindex="-1" disablepictureinpicture>
+    {sources.map((source) => <source data-src={source.path} type={source.type} media={source.media} />)}
+  </video>}
+</div>}
+
+{videoAvailable && <script>
+  const mediaBlocks = document.querySelectorAll<HTMLElement>('[data-cinematic-media]');
+  const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+  const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+
+  mediaBlocks.forEach((block) => {
+    const video = block.querySelector<HTMLVideoElement>('video');
+    if (!video) return;
+    const sources = [...video.querySelectorAll<HTMLSourceElement>('source[data-src]')];
+    let loaded = false;
+    const loadAndPlay = () => {
+      if (loaded || motionPreference.matches || saveData) return;
+      loaded = true;
+      sources.forEach((source) => { source.src = source.dataset.src ?? ''; });
+      video.load();
+      video.play().then(() => block.classList.add('is-playing')).catch(() => block.classList.add('is-failed'));
+    };
+    const pause = () => video.pause();
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) loadAndPlay();
+        else pause();
+      }, { rootMargin: '120px 0px', threshold: .01 });
+      observer.observe(block);
+      window.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true });
+    } else loadAndPlay();
+
+    motionPreference.addEventListener('change', (event) => {
+      if (event.matches) {
+        pause();
+        sources.forEach((source) => source.removeAttribute('src'));
+        video.load();
+        loaded = false;
+        block.classList.remove('is-playing');
+      } else loadAndPlay();
+    });
+  });
+</script>}
+
+<style>
+  .hero-cinematic { position:absolute; z-index:0; inset:8% 6%; overflow:hidden; border:1px solid rgba(183,155,184,.14); border-radius:28% 28% 24% 24% / 25% 25% 22% 22%; background:radial-gradient(ellipse at 50% 48%,rgba(107,63,115,.28),rgba(18,12,24,.12) 58%,transparent 78%); pointer-events:none; }
+  .hero-cinematic__poster,.hero-cinematic__video { position:absolute; inset:0; display:block; width:100%; height:100%; }
+  .hero-cinematic__poster { opacity:.32; transition:opacity .7s ease; }
+  .hero-cinematic__poster img,.hero-cinematic__video { width:100%; height:100%; object-fit:cover; object-position:center; }
+  .hero-cinematic__video { opacity:0; transition:opacity .8s ease; }
+  .hero-cinematic.is-playing .hero-cinematic__poster { opacity:.18; }
+  .hero-cinematic.is-playing .hero-cinematic__video { opacity:.72; }
+  .hero-cinematic.is-failed .hero-cinematic__poster { opacity:1; }
+  @media (max-width:760px) { .hero-cinematic { inset:7% 3%; border-radius:24% 24% 22% 22% / 20% 20% 18% 18%; } .hero-cinematic__video { object-position:center 48%; } }
+  @media (prefers-reduced-motion:reduce) { .hero-cinematic__video { display:none; } .hero-cinematic__poster { opacity:.38; transition:none; } }
+</style>

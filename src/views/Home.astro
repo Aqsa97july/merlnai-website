@@ -2,6 +2,7 @@
 import Accordion from '../components/Accordion.astro';
 import Button from '../components/Button.astro';
 import Heading from '../components/Heading.astro';
+import HeroMotion from '../components/HeroMotion.astro';
 import Logo from '../components/Logo.astro';
 import Reveal from '../components/Reveal.astro';
 import SignalFlow from '../components/SignalFlow.astro';
@@ -36,6 +37,7 @@ const faqItems = h.faq.items.filter((item) => !item.a.startsWith('['));
         </div>
 
         <div class="home-hero__visual" role="img" aria-label={h.flow.description}>
+          <HeroMotion />
           <div class="home-hero__visual-top" aria-hidden="true"><span>MERLN / SYSTEM 01</span><span>INPUT <i></i> ROUTE <i></i> ACTION</span></div>
           <svg class="home-hero__network" viewBox="0 0 760 500" fill="none" aria-hidden="true">
             <defs>
@@ -121,22 +123,42 @@ const faqItems = h.faq.items.filter((item) => !item.a.startsWith('['));
       </div>
     </section>
 
-    <section class="home-section home-section--dark home-pillars" aria-labelledby="home-pillars-title" id="home-pillars">
+    <section class="home-section home-section--dark home-pillars" aria-labelledby="home-pillars-title" id="home-services" data-service-story>
       <div class="w">
-        <div class="home-section__heading rv">
+        <div class="home-section__heading home-pillars__heading rv">
           <p class="home-eyebrow">{h.pillars.eyebrow}</p>
           <Heading level={2} id="home-pillars-title" text={h.pillars.h2} />
+          <p class="home-pillars__intro">{lang === 'en' ? 'Move through the three connected layers. Each one answers a different kind of business friction.' : 'Scopri i tre livelli connessi. Ognuno risponde a una diversa esigenza operativa.'}</p>
         </div>
-        <div class="home-pillars__grid">
-          {h.pillars.items.map((item, i) => (
-            <article class="home-pillar rv" style={`--d:${i * 110}ms`}>
-              <span class="home-pillar__number">{item.tag}<i></i></span>
-              <h3>{item.title}</h3>
-              <p class="home-pillar__strong">{item.strong}</p>
-              <p>{item.body}</p>
-              <a class="home-text-link" href={`${path('solutions', lang)}#${item.anchor}`}>{h.pillars.explore}<span aria-hidden="true">↗</span></a>
-            </article>
-          ))}
+        <div class="home-service-story">
+          <nav class="home-service-story__nav" aria-label={lang === 'en' ? 'Service areas' : 'Aree di servizio'}>
+            {h.pillars.items.map((item, i) => <button type="button" class="home-service-story__tab" data-service-tab={i} aria-controls={`home-service-${i}`} aria-pressed={i === 0 ? 'true' : 'false'}><span>{item.tag}</span>{item.title}<i aria-hidden="true">↗</i></button>)}
+          </nav>
+          <div class="home-service-story__stage">
+            <div class="home-service-story__copy">
+              {h.pillars.items.map((item, i) => (
+                <article class="home-service-panel" id={`home-service-${i}`} data-service-panel={i} aria-labelledby={`home-service-title-${i}`}>
+                  <p class="home-service-panel__index">{lang === 'en' ? 'SERVICE' : 'SERVIZIO'} &nbsp; / &nbsp; {item.tag} — 03</p>
+                  <h3 id={`home-service-title-${i}`}>{item.title}</h3>
+                  <p class="home-service-panel__strong">{item.strong}</p>
+                  <p>{item.body}</p>
+                  <a class="home-text-link" href={`${path('solutions', lang)}#${item.anchor}`}>{h.pillars.explore}<span aria-hidden="true">↗</span></a>
+                </article>
+              ))}
+            </div>
+            <div class="home-service-story__visual" aria-hidden="true">
+              <div class="home-service-story__visual-head"><span>MERLN / {lang === 'en' ? 'SYSTEM MAP' : 'MAPPA SISTEMA'}</span><span data-service-counter>01 — 03</span></div>
+              {h.pillars.items.map((item, i) => <div class:list={['home-service-art', `home-service-art--${i + 1}`, i === 0 && 'is-active']} data-service-art={i}>
+                {i === 0 && <svg viewBox="0 0 480 340"><path class="service-art__trace" d="M35 88h104c34 0 35 42 72 42h36m-212 80h104c34 0 35-42 72-42h36m0-20h54c32 0 36-60 76-60h72m-202 80h54c32 0 36 60 76 60h72"/><circle cx="35" cy="88" r="7"/><circle cx="35" cy="210" r="7"/><circle cx="247" cy="150" r="34"/><circle cx="407" cy="68" r="7"/><circle cx="407" cy="232" r="7"/><rect x="15" y="48" width="80" height="28" rx="3"/><rect x="15" y="210" width="80" height="28" rx="3"/><rect x="366" y="28" width="92" height="28" rx="3"/><rect x="366" y="232" width="92" height="28" rx="3"/><text x="27" y="66">CALL / WEB</text><text x="28" y="228">WHATSAPP</text><text x="381" y="46">BOOKING</text><text x="378" y="250">TEAM</text><text x="236" y="155">M</text></svg>}
+                {i === 1 && <svg viewBox="0 0 480 340"><rect class="service-art__screen" x="62" y="38" width="356" height="264" rx="8"/><path d="M62 82h356M103 38v264"/><circle cx="82" cy="60" r="4"/><circle cx="96" cy="60" r="4"/><path d="M121 112h124m-124 16h86m-86 32h104m-104 16h70M280 112h96v72h-96zM292 166l22-25 19 14 17-27 18 20"/><rect x="121" y="216" width="79" height="48" rx="3"/><rect x="213" y="216" width="79" height="48" rx="3"/><rect x="305" y="216" width="71" height="48" rx="3"/><path d="M137 247h47m-31-13v26m76-13h47m-31-13v26m73-13h39"/></svg>}
+                {i === 2 && <svg viewBox="0 0 480 340"><circle class="service-art__orbit" cx="240" cy="170" r="116"/><circle class="service-art__orbit service-art__orbit--inner" cx="240" cy="170" r="70"/><path d="M240 170L110 90m130 80 130-80m-130 80-130 80m130-80 130 80"/><circle class="service-art__hub" cx="240" cy="170" r="35"/><circle cx="110" cy="90" r="18"/><circle cx="370" cy="90" r="18"/><circle cx="110" cy="250" r="18"/><circle cx="370" cy="250" r="18"/><path d="M103 90h14m-7-7v14m253-7h14m-7-7v14m-260 160h28m-14-14v28m239-14h28m-14-14v28"/></svg>}
+                <span class="home-service-art__label">{item.title}</span>
+              </div>)}
+              <div class="home-service-story__visual-foot"><span>{h.pillars.items[0].title}</span><span>{lang === 'en' ? 'CONNECTED BY DESIGN' : 'CONNESSI DAL PROGETTO'}</span></div>
+            </div>
+          </div>
+          <div class="home-service-story__progress" aria-hidden="true"><span data-service-progress></span></div>
+          <p class="home-service-story__hint">{lang === 'en' ? 'Scroll to move through the system' : 'Scorri per esplorare il sistema'} <span>↓</span></p>
         </div>
       </div>
     </section>
@@ -259,6 +281,109 @@ const faqItems = h.faq.items.filter((item) => !item.a.startsWith('['));
       </div>
     </section>
   </div>
+  <script>
+    import { gsap } from 'gsap';
+    import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+    gsap.registerPlugin(ScrollTrigger);
+    const page = document.querySelector<HTMLElement>('.home-page');
+    const hero = page?.querySelector<HTMLElement>('.home-hero');
+    const visual = hero?.querySelector<HTMLElement>('.home-hero__visual');
+    const story = page?.querySelector<HTMLElement>('[data-service-story]');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const finePointer = matchMedia('(pointer: fine)');
+
+    if (page && hero && visual && !reducedMotion.matches) {
+      const context = gsap.context(() => {
+        page.classList.add('home-motion-ready');
+        const headlineWords = hero.querySelectorAll('.home-hero__title .kw > span');
+        const timeline = gsap.timeline({ defaults: { ease: 'power3.out' } });
+        timeline.fromTo(hero.querySelector('.home-hero__atmosphere'), { autoAlpha: 0, scale: .92 }, { autoAlpha: 1, scale: 1, duration: 1.1 })
+          .fromTo(document.querySelector('[data-header] .hdr__bar'), { y: -14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .65 }, .08)
+          .fromTo(hero.querySelector('.home-hero__eyebrow'), { y: 15, autoAlpha: 0, clipPath: 'inset(0 0 100% 0)' }, { y: 0, autoAlpha: 1, clipPath: 'inset(0 0 0% 0)', duration: .65 }, .22)
+          .fromTo(headlineWords, { y: 34, autoAlpha: 0, rotateX: -8, transformOrigin: '50% 100%' }, { y: 0, autoAlpha: 1, rotateX: 0, duration: .85, stagger: .065, ease: 'power4.out' }, .46)
+          .fromTo(visual, { y: 26, z: -80, rotateY: -7, scale: .96, autoAlpha: 0 }, { y: 0, z: 0, rotateY: 0, scale: 1, autoAlpha: 1, duration: 1.15 }, .62)
+          .fromTo(hero.querySelector('.home-hero__lead'), { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .7 }, .88)
+          .fromTo(hero.querySelector('.home-hero__actions'), { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .65 }, 1.04)
+          .fromTo(hero.querySelectorAll('.home-hero__chip'), { y: 14, scale: .96, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: .6, stagger: .1 }, 1.08)
+          .fromTo(hero.querySelector('.home-hero__scroll'), { y: 10, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .6 }, 1.22);
+
+        if (finePointer.matches) {
+          const core = visual.querySelector<HTMLElement>('.home-hero__core');
+          const network = visual.querySelector<SVGElement>('.home-hero__network');
+          const tiltX = gsap.quickTo(core, 'rotationX', { duration: .8, ease: 'power2.out' });
+          const tiltY = gsap.quickTo(core, 'rotationY', { duration: .8, ease: 'power2.out' });
+          const driftX = gsap.quickTo(network, 'x', { duration: 1.1, ease: 'power2.out' });
+          const driftY = gsap.quickTo(network, 'y', { duration: 1.1, ease: 'power2.out' });
+          const parallax = (event: PointerEvent) => {
+            const bounds = visual.getBoundingClientRect();
+            const x = (event.clientX - bounds.left) / bounds.width - .5;
+            const y = (event.clientY - bounds.top) / bounds.height - .5;
+            tiltX(-y * 7); tiltY(x * 9); driftX(x * -10); driftY(y * -8);
+          };
+          const reset = () => { tiltX(0); tiltY(0); driftX(0); driftY(0); };
+          visual.addEventListener('pointermove', parallax, { passive: true });
+          visual.addEventListener('pointerleave', reset, { passive: true });
+          window.addEventListener('astro:before-swap', () => { visual.removeEventListener('pointermove', parallax); visual.removeEventListener('pointerleave', reset); }, { once: true });
+        }
+
+        if (story) {
+          const experience = story.querySelector<HTMLElement>('.home-service-story');
+          const panels = gsap.utils.toArray<HTMLElement>('[data-service-panel]', story);
+          const tabs = gsap.utils.toArray<HTMLButtonElement>('[data-service-tab]', story);
+          const arts = gsap.utils.toArray<HTMLElement>('[data-service-art]', story);
+          const progress = story.querySelector<HTMLElement>('[data-service-progress]');
+          const counter = story.querySelector<HTMLElement>('[data-service-counter]');
+          const tabListeners: Array<[HTMLButtonElement, EventListener]> = [];
+          const setActive = (index: number) => {
+            panels.forEach((panel, i) => { const active = i === index; panel.setAttribute('aria-hidden', String(!active)); panel.inert = !active; });
+            tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', String(i === index)));
+            arts.forEach((art, i) => art.classList.toggle('is-active', i === index));
+            if (counter) counter.textContent = `0${index + 1} — 03`;
+          };
+          const media = gsap.matchMedia();
+          if (experience) media.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
+            experience.classList.add('is-enhanced');
+            gsap.set(panels.slice(1), { autoAlpha: 0, x: 45, z: -60, rotateY: 5 });
+            const sequence = gsap.timeline({
+              scrollTrigger: {
+                trigger: story.querySelector<HTMLElement>('.home-service-story__stage'),
+                start: 'top top+=100',
+                end: () => `+=${Math.round(innerHeight * 2.1)}`,
+                pin: story.querySelector<HTMLElement>('.home-service-story__stage'),
+                scrub: .8,
+                anticipatePin: 1,
+                invalidateOnRefresh: true,
+                onUpdate: (self) => {
+                  const index = Math.min(2, Math.round(self.progress * 2));
+                  setActive(index);
+                  if (progress) gsap.set(progress, { scaleX: self.progress });
+                },
+              },
+            });
+            sequence.to(panels[0], { autoAlpha: 0, x: -34, z: -55, rotateY: -4, duration: .55 }, .72)
+              .to(panels[1], { autoAlpha: 1, x: 0, z: 0, rotateY: 0, duration: .62 }, .92)
+              .to(panels[1], { autoAlpha: 0, x: -34, z: -55, rotateY: -4, duration: .55 }, 1.72)
+              .to(panels[2], { autoAlpha: 1, x: 0, z: 0, rotateY: 0, duration: .62 }, 1.92);
+            tabs.forEach((tab, index) => {
+              const onClick: EventListener = () => {
+              const trigger = sequence.scrollTrigger;
+              if (trigger) scrollTo({ top: trigger.start + (trigger.end - trigger.start) * index / 2, behavior: 'smooth' });
+              };
+              tab.addEventListener('click', onClick);
+              tabListeners.push([tab, onClick]);
+            });
+            setActive(0);
+            return () => { tabListeners.forEach(([tab, listener]) => tab.removeEventListener('click', listener)); tabListeners.length = 0; experience.classList.remove('is-enhanced'); setActive(0); };
+          });
+        }
+
+        const footer = document.querySelector<HTMLElement>('.ftr--home .ftr__box');
+        if (footer) gsap.fromTo(footer.children, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .7, stagger: .09, ease: 'power3.out', scrollTrigger: { trigger: footer, start: 'top 88%', once: true } });
+      }, page);
+      window.addEventListener('astro:before-swap', () => context.revert(), { once: true });
+    }
+  </script>
 </Base>
 
 <style is:global>
@@ -551,8 +676,92 @@ const faqItems = h.faq.items.filter((item) => !item.a.startsWith('['));
     .home-custom__foot { letter-spacing:.02em; }
   }
   @keyframes home-draw-vertical { to { transform:scaleY(1); } }
+  /* Three service layers, staged as a scroll-driven system instead of three static cards. */
+  .home-pillars { padding-bottom:clamp(96px,12vw,164px); background-image:radial-gradient(ellipse at 78% 64%,rgba(107,63,115,.2),transparent 44%); }
+  .home-pillars__heading { max-width:690px; margin-bottom:42px; }
+  .home-pillars__heading h2 { max-width:12ch; font-size:clamp(48px,7vw,82px); letter-spacing:-.065em; line-height:.94; }
+  .home-pillars__intro { margin:22px 0 0; max-width:42ch; font-size:var(--fs-lead); }
+  .home-service-story { position:relative; }
+  .home-service-story__nav { display:flex; align-items:center; gap:clamp(10px,2vw,26px); margin:0 0 20px; border-bottom:1px solid var(--line); }
+  .home-service-story__tab { position:relative; display:flex; align-items:center; gap:12px; min-height:58px; padding:0 12px 0 0; border:0; background:none; color:var(--text-mu); cursor:pointer; font-size:var(--fs-small); font-weight:var(--fw-semibold); transition:color var(--dur-2); }
+  .home-service-story__tab::after { content:""; position:absolute; right:0; bottom:-1px; left:0; height:2px; background:var(--accent); transform:scaleX(0); transform-origin:left; transition:transform var(--dur-3) var(--ease-out); }
+  .home-service-story__tab[aria-pressed="true"],.home-service-story__tab:hover { color:var(--text); }
+  .home-service-story__tab[aria-pressed="true"]::after { transform:scaleX(1); }
+  .home-service-story__tab > span { color:var(--accent); font-size:10px; letter-spacing:.12em; }
+  .home-service-story__tab > i { margin-left:2px; color:var(--accent); font-style:normal; opacity:.5; transition:opacity var(--dur-2),transform var(--dur-2); }
+  .home-service-story__tab[aria-pressed="true"] > i { opacity:1; transform:translate(2px,-2px); }
+  .home-service-story__stage { position:relative; display:grid; grid-template-columns:minmax(0,.86fr) minmax(420px,1.14fr); align-items:stretch; gap:clamp(28px,6vw,78px); min-height:clamp(480px,62vh,630px); padding:clamp(26px,5vw,58px); border:1px solid var(--line-strong); background:linear-gradient(118deg,rgba(255,255,255,.025),rgba(107,63,115,.075) 58%,rgba(255,255,255,.018)); box-shadow:inset 0 1px rgba(255,255,255,.055); perspective:1200px; }
+  .home-service-story.is-enhanced .home-service-story__stage { min-height:clamp(500px,70vh,650px); }
+  .home-service-story__copy { position:relative; display:grid; align-items:center; min-width:0; }
+  .home-service-panel { display:flex; flex-direction:column; align-items:flex-start; max-width:470px; }
+  .home-service-story.is-enhanced .home-service-panel { position:absolute; inset:0 auto auto 0; width:100%; min-height:100%; justify-content:center; }
+  .home-service-panel__index { margin:0 0 28px; color:var(--accent); font-size:10px; font-weight:var(--fw-bold); letter-spacing:.16em; }
+  .home-service-panel h3 { max-width:9ch; margin:0 0 23px; color:var(--text); font-size:clamp(48px,6vw,76px); letter-spacing:-.065em; line-height:.9; text-wrap:balance; }
+  .home-service-panel__strong { max-width:26ch; margin:0 0 12px; color:var(--text); font-size:clamp(18px,2vw,22px); font-weight:var(--fw-semibold); line-height:1.35; }
+  .home-service-panel > p:not(.home-service-panel__index):not(.home-service-panel__strong) { max-width:37ch; margin:0; }
+  .home-service-panel .home-text-link { margin-top:22px; }
+  .home-service-story__visual { position:relative; display:grid; place-items:center; min-width:0; min-height:370px; overflow:hidden; border:1px solid rgba(183,155,184,.13); background:radial-gradient(ellipse at 50% 52%,rgba(107,63,115,.22),rgba(18,12,24,.1) 47%,transparent 74%); }
+  .home-service-story__visual::before,.home-service-story__visual::after { content:""; position:absolute; width:66%; aspect-ratio:1; border:1px solid rgba(183,155,184,.12); border-radius:50%; }
+  .home-service-story__visual::after { width:86%; border-style:dashed; opacity:.55; transform:rotate(-18deg) scaleY(.56); }
+  .home-service-story__visual-head,.home-service-story__visual-foot { position:absolute; z-index:2; left:18px; right:18px; display:flex; justify-content:space-between; gap:12px; color:rgba(215,195,217,.65); font-size:9px; font-weight:var(--fw-semibold); letter-spacing:.13em; }
+  .home-service-story__visual-head { top:17px; }.home-service-story__visual-foot { bottom:16px; color:rgba(215,195,217,.48); font-size:8px; }
+  .home-service-art { position:absolute; inset:8% 5%; display:grid; place-items:center; opacity:0; visibility:hidden; transform:translateY(18px) scale(.96); transition:opacity .55s var(--ease-out),transform .75s var(--ease-out),visibility .55s; }
+  .home-service-art.is-active { opacity:1; visibility:visible; transform:none; }
+  .home-service-art svg { width:100%; height:100%; max-height:390px; overflow:visible; fill:none; stroke:#B79BB8; stroke-width:1.15; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+  .home-service-art svg path,.home-service-art svg rect,.home-service-art svg circle { transition:stroke .5s,fill .5s; }
+  .home-service-art--1 svg .service-art__trace { stroke-dasharray:450; stroke-dashoffset:450; }
+  .home-service-art--1.is-active svg .service-art__trace { animation:service-trace 2.4s var(--ease-out) forwards; }
+  .home-service-art--1 svg rect,.home-service-art--2 svg .service-art__screen { fill:rgba(18,12,24,.88); stroke:rgba(183,155,184,.42); }
+  .home-service-art--2 svg path:last-child { stroke:#D7C3D9; stroke-dasharray:5 7; }
+  .home-service-art--3 svg .service-art__orbit { fill:none; stroke-dasharray:2 8; transform-origin:center; }
+  .home-service-art--3.is-active svg .service-art__orbit { animation:service-orbit 34s linear infinite; }
+  .home-service-art--3 svg .service-art__orbit--inner { animation-direction:reverse; }
+  .home-service-art--3 svg .service-art__hub { fill:rgba(107,63,115,.28); stroke:#D7C3D9; }
+  .home-service-art svg text { fill:#EAE1EB; stroke:none; font:600 8px var(--font); letter-spacing:1px; }
+  .home-service-art__label { position:absolute; right:4%; bottom:5%; color:rgba(215,195,217,.38); font-size:clamp(9px,1vw,12px); letter-spacing:.12em; text-transform:uppercase; }
+  .home-service-story__progress { height:2px; margin-top:21px; background:rgba(183,155,184,.18); transform-origin:left; }
+  .home-service-story__progress span { display:block; width:100%; height:100%; background:var(--accent); transform:scaleX(0); transform-origin:left; }
+  .home-service-story__hint { display:flex; align-items:center; justify-content:flex-end; gap:12px; margin:14px 0 0; color:rgba(215,195,217,.53); font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
+  .home-service-story__hint span { color:var(--accent); font-size:15px; }
+  .home-service-story:not(.is-enhanced) .home-service-story__nav,.home-service-story:not(.is-enhanced) .home-service-story__progress,.home-service-story:not(.is-enhanced) .home-service-story__hint { display:none; }
+  .home-service-story:not(.is-enhanced) .home-service-story__stage { display:block; min-height:0; padding:clamp(24px,5vw,50px); }
+  .home-service-story:not(.is-enhanced) .home-service-panel { min-height:280px; padding:30px 0; border-bottom:1px solid var(--line); }
+  .home-service-story:not(.is-enhanced) .home-service-panel:last-child { border-bottom:0; }
+  .home-service-story:not(.is-enhanced) .home-service-story__visual { min-height:330px; margin-top:28px; }
+  .home-service-story:not(.is-enhanced) .home-service-art { position:absolute; }
+  .home-service-story:not(.is-enhanced) .home-service-art:not(.is-active) { display:none; }
+  .home-motion-ready .home-hero__eyebrow,.home-motion-ready .home-hero__lead,.home-motion-ready .home-hero__actions,.home-motion-ready .home-hero__scroll { animation:none; opacity:0; transform:translateY(18px); }
+  .home-motion-ready .home-hero__title .kw > span { animation:none !important; opacity:0; transform:translateY(28px); }
+  .home-motion-ready .home-hero__visual { animation:none; opacity:0; transform:translateY(26px) scale(.96); transform-style:preserve-3d; }
+  .home-motion-ready .home-hero__chip { animation:none; opacity:0; transform:translateY(14px) scale(.96); }
+  .home-hero__visual { perspective:1200px; }
+  .home-hero__core { transform-style:preserve-3d; }
+  .ftr--home .ftr__tag { max-width:13ch; margin:24px 0 30px; color:#F4F1F3; font-size:clamp(30px,4vw,46px); font-weight:var(--fw-semibold); letter-spacing:-.06em; line-height:.98; }
+  @keyframes service-trace { to { stroke-dashoffset:0; } }
+  @keyframes service-orbit { to { transform:rotate(360deg); } }
+  @media (max-width: 899px) {
+    .home-service-story__stage { grid-template-columns:minmax(0,.9fr) minmax(300px,1.1fr); gap:24px; min-height:480px; padding:24px; }
+    .home-service-panel h3 { font-size:clamp(42px,7vw,62px); }
+    .home-service-story__visual { min-height:310px; }
+  }
+  @media (max-width: 760px) {
+    .home-pillars__heading { margin-bottom:35px; }.home-pillars__heading h2 { font-size:clamp(43px,10vw,68px); }
+    .home-service-story__stage { display:block; min-height:0; padding:clamp(20px,5vw,34px); }
+    .home-service-story__copy { display:block; }
+    .home-service-story__copy .home-service-panel { min-height:0; padding:35px 0; border-bottom:1px solid var(--line); }
+    .home-service-story__copy .home-service-panel:first-child { padding-top:8px; }
+    .home-service-story__copy .home-service-panel:last-child { border-bottom:0; padding-bottom:8px; }
+    .home-service-panel__index { margin-bottom:18px; }.home-service-panel h3 { font-size:clamp(42px,11vw,60px); }
+    .home-service-panel .home-text-link { margin-top:14px; }
+    .home-service-story__visual { min-height:300px; margin-top:25px; }
+    .home-service-art { display:none; }.home-service-art--1 { display:grid; }
+    .home-service-story__visual-foot span:first-child { display:none; }
+  }
+  @media (max-width: 430px) { .home-service-story__stage { padding:18px; }.home-service-story__visual { min-height:245px; }.home-service-story__visual-head,.home-service-story__visual-foot { left:12px; right:12px; font-size:7px; } }
   @media (prefers-reduced-motion: reduce) {
     .home-hero__atmosphere,.home-hero__orbit,.home-hero__pulse,.home-hero__spark,.home-hero__scroll-mark i,.home-hero__chip,.home-hero__visual,.home-hero__eyebrow,.home-hero__lead,.home-hero__actions,.home-hero__scroll { animation:none !important; opacity:1; transform:none; }
+    .home-motion-ready .home-hero__title .kw > span { transform:none; opacity:1; }
+    .home-service-art--1.is-active svg .service-art__trace,.home-service-art--3.is-active svg .service-art__orbit { animation:none; stroke-dashoffset:0; }
     .home-flap__words span { position:static; display:none; opacity:1; transform:none; animation:none; }
     .home-flap__words span:first-child { display:block; }
     .home-process__steps::before,.home-custom__connector { transform:none; }

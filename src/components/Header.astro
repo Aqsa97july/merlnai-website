@@ -1,6 +1,5 @@
 ---
-// Shared site header. Product and Trust & Security destinations are part of the agreed
-// sitemap and will be built in later page steps.
+// Shared site header. Keep navigation destinations in the published localized route map.
 import Logo from './Logo.astro';
 import Button from './Button.astro';
 import LangSwitch from './LangSwitch.astro';
@@ -18,9 +17,9 @@ const { lang, current, demo, id = 'hdr', solid = false } = Astro.props;
 const s = t(lang);
 const links: { label: string; href: string; route?: RouteKey }[] = [
   { label: s.nav.solutions, href: path('solutions', lang), route: 'solutions' },
-  { label: s.nav.products, href: lang === 'en' ? '/en/products/' : '/it/prodotti/' },
+  { label: s.nav.custom, href: path('custom', lang), route: 'custom' },
   { label: s.nav.about, href: path('about', lang), route: 'about' },
-  { label: s.nav.trust, href: lang === 'en' ? '/en/trust-security/' : '/it/dati-e-sicurezza/' },
+  { label: s.nav.blog, href: path('blog', lang), route: 'blog' },
 ];
 const sheetOpen = demo === 'sheet';
 ---

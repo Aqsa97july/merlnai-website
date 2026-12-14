@@ -13,8 +13,8 @@ const columns = [
     title: f.colExplore,
     links: [
       { label: f.solutions, href: path('solutions', lang) },
-      { label: f.products, href: lang === 'en' ? '/en/products/' : '/it/prodotti/' },
-      { label: f.trust, href: lang === 'en' ? '/en/trust-security/' : '/it/dati-e-sicurezza/' },
+      { label: f.custom, href: path('custom', lang) },
+      { label: f.blog, href: path('blog', lang) },
     ],
   },
   {
