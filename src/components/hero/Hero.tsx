@@ -16,14 +16,14 @@ const RESULT_POINTS = [
   { x: .93, y: .28 }, { x: .93, y: .44 }, { x: .93, y: .6 }, { x: .93, y: .76 },
 ];
 
-function InputGlyphs({ labels }: { labels: string[] }) {
+function InputGlyphs({ labels, active }: { labels: string[]; active?: string }) {
   const paths = [
     <path d="M-7-9a3 3 0 0 1 4-3l4 3-3 4 7 7 4-3 4 4a3 3 0 0 1-3 4C-3 6-10-1-10-6a3 3 0 0 1 3-3Z" />,
     <path d="M-11-8h22v15h-13l-7 6v-6Z" />,
     <path d="M-9-12h18v24h-18zM-5-6h10M-5 0h10M-5 6h7" />,
     <path d="M-11-8h22l-2 20h-18zM-7-8v-5h14v5" />,
   ];
-  return <div className="loom-inputs" aria-hidden="true">{labels.map((label, i) => <span className={`loom-input loom-input--${i + 1}`} key={label}><svg viewBox="-16 -16 32 32">{paths[i]}</svg><span>{label}</span></span>)}</div>;
+  return <div className="loom-inputs" aria-hidden="true">{labels.map((label, i) => <span className={`loom-input loom-input--${i + 1}${active === ['call', 'chat', 'form', 'order'][i] ? ' is-arriving' : ''}`} key={label}><svg viewBox="-16 -16 32 32">{paths[i]}</svg><span>{label}</span></span>)}</div>;
 }
 
 function OutcomeNodes({ labels, active }: { labels: string[]; active: number }) {
@@ -78,11 +78,16 @@ export default function Hero({ lang, preview = false }: Props) {
 
   const injectEvent = useCallback((origin?: { x: number; y: number }) => {
     const id = sequence.current++;
-    const sourceY = .28 + (Math.floor(Math.random() * 4) * .145);
-    const eventOrigin = origin ?? { x: .22, y: sourceY };
+    const draftEvent = makeLoomEvent(id, content.loom.feed[feedPosition.current % content.loom.feed.length], 0, performance.now(), origin);
+    const inputLanes = ['call', 'chat', 'form', 'order'] as const;
+    const laneY = [.23, .39, .55, .71];
+    const clickedLane = origin ? laneY.reduce((best, y, index) => Math.abs(y - origin.y) < Math.abs(laneY[best] - origin.y) ? index : best, 0) : -1;
+    const input = clickedLane >= 0 ? inputLanes[clickedLane] : draftEvent.input;
+    const inputY = { call: .23, chat: .39, form: .55, order: .71 }[input];
+    const eventOrigin = { x: .09, y: inputY };
     const outcome = closestOutcome(eventOrigin.x, eventOrigin.y, RESULT_POINTS);
     const lineIndex = feedPosition.current++ % content.loom.feed.length;
-    const event = makeLoomEvent(id, content.loom.feed[lineIndex], outcome, performance.now(), eventOrigin);
+    const event = { ...draftEvent, input, line: content.loom.feed[lineIndex], outcome, startedAt: performance.now(), origin: eventOrigin };
     events.current = [...events.current.filter((item) => performance.now() - item.startedAt < item.duration), event].slice(-4);
     setActiveEvent(event);
     setFeed(content.loom.feed.map((text, index) => ({ text, state: index === lineIndex ? 'current' : index < lineIndex ? 'done' : 'waiting', id: id * 3 + index })));
@@ -91,8 +96,10 @@ export default function Hero({ lang, preview = false }: Props) {
       setFeed((lines) => lines.map((item, index) => ({ ...item, state: index === lineIndex ? 'done' : index === (lineIndex + 1) % lines.length ? 'current' : 'waiting' })));
       const clearTimer = window.setTimeout(() => setActiveOutcome((current) => current === outcome ? -1 : current), 520);
       transitionTimers.current.push(clearTimer);
-    }, 1550);
+    }, 1900);
     transitionTimers.current.push(resolveTimer);
+    const settleTimer = window.setTimeout(() => setActiveEvent((current) => current?.id === id ? undefined : current), 2600);
+    transitionTimers.current.push(settleTimer);
   }, [content.loom.feed]);
 
   useEffect(() => {
@@ -184,8 +191,6 @@ export default function Hero({ lang, preview = false }: Props) {
     injectEvent(origin);
   };
   const motionReduced = capability?.reducedMotion || false;
-  const animatePoster = tier === 'lite' && !motionReduced;
-
   return <section className="signal-hero home-hero" ref={root} aria-labelledby="home-title" data-tier={tier} data-motion={motionReduced ? 'reduced' : 'active'}>
     <div className="signal-hero__wash" aria-hidden="true" />
     <div className="signal-hero__shell w">
@@ -200,10 +205,10 @@ export default function Hero({ lang, preview = false }: Props) {
         <p className="signal-hero__honesty">{honesty}</p>
       </div>
       <div className={`signal-hero__stage${sceneReady && !motionReduced ? ' is-live' : ''}`} ref={stage} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave} onClick={onStageClick}>
-        <SignalLoomPoster inputs={inputLabels} outcomes={outputLabels} activeOutcome={activeOutcome} animated={animatePoster} scroll={scrollProgress} />
+        <SignalLoomPoster inputs={inputLabels} outcomes={outputLabels} activeOutcome={activeOutcome} activeEvent={activeEvent} scroll={scrollProgress} />
         {sceneRequested && tier === 'standard' && <Suspense fallback={null}><SignalLoomCanvas2D active={visible && tabVisible && !motionReduced} pointer={pointer} events={events} scroll={scroll} onReady={onReady} onDowngrade={downgradeToLite} /></Suspense>}
         {sceneRequested && tier === 'full' && <Suspense fallback={null}><SignalLoomScene active={visible && tabVisible && !motionReduced} pointer={pointer} events={events} scroll={scroll} onReady={onReady} onDowngrade={downgrade} /></Suspense>}
-        <InputGlyphs labels={inputLabels} />
+        <InputGlyphs labels={inputLabels} active={activeEvent?.input} />
         <OutcomeNodes labels={outputLabels} active={activeOutcome} />
         <span className="loom-exit" id="loom-exit" aria-hidden="true" />
       </div>
