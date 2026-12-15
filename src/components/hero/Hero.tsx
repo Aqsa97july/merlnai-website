@@ -147,6 +147,68 @@ export default function Hero({ lang, preview = false }: Props) {
   }, []);
 
   useEffect(() => {
+    const section = root.current;
+    const video = section?.querySelector<HTMLVideoElement>('[data-hero-background]');
+    if (!section || !video) return;
+    const sources = [...video.querySelectorAll<HTMLSourceElement>('source[data-src]')];
+    const connection = (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean } }).connection;
+    const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+    let inView = false;
+    let loaded = false;
+
+    const canPlay = () => !motionPreference.matches && !connection?.saveData;
+    const loadAndPlay = () => {
+      if (!inView || document.hidden || !canPlay()) return;
+      if (!loaded) {
+        sources.forEach((source) => { source.src = source.dataset.src ?? ''; });
+        video.load();
+        loaded = true;
+      }
+      void video.play().then(() => {
+        section.classList.remove('is-background-video-failed');
+        section.classList.add('is-background-video-playing');
+      }).catch((error: unknown) => {
+        if ((error as DOMException)?.name !== 'AbortError') section.classList.add('is-background-video-failed');
+      });
+    };
+    const stop = () => video.pause();
+    const clearSources = () => {
+      stop();
+      sources.forEach((source) => source.removeAttribute('src'));
+      video.load();
+      loaded = false;
+      section.classList.remove('is-background-video-playing');
+    };
+    const onError = () => section.classList.add('is-background-video-failed');
+    const onVisibility = () => document.hidden ? stop() : loadAndPlay();
+    const onMotionPreference = () => {
+      if (motionPreference.matches) {
+        clearSources();
+      } else loadAndPlay();
+    };
+    const onConnectionChange = () => connection?.saveData ? clearSources() : loadAndPlay();
+    const observer = 'IntersectionObserver' in window
+      ? new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; inView ? loadAndPlay() : stop(); }, { threshold: .01 })
+      : undefined;
+
+    observer?.observe(section);
+    if (!observer) { inView = true; loadAndPlay(); }
+    document.addEventListener('visibilitychange', onVisibility);
+    motionPreference.addEventListener('change', onMotionPreference);
+    connection?.addEventListener('change', onConnectionChange);
+    video.addEventListener('error', onError);
+    return () => {
+      observer?.disconnect();
+      stop();
+      document.removeEventListener('visibilitychange', onVisibility);
+      motionPreference.removeEventListener('change', onMotionPreference);
+      connection?.removeEventListener('change', onConnectionChange);
+      video.removeEventListener('error', onError);
+      section.classList.remove('is-background-video-playing', 'is-background-video-failed');
+    };
+  }, []);
+
+  useEffect(() => {
     let raf = 0;
     const update = () => {
       raf = 0;
@@ -192,6 +254,9 @@ export default function Hero({ lang, preview = false }: Props) {
   };
   const motionReduced = capability?.reducedMotion || false;
   return <section className="signal-hero home-hero" ref={root} aria-labelledby="home-title" data-tier={tier} data-motion={motionReduced ? 'reduced' : 'active'}>
+    <video className="signal-hero__background" data-hero-background muted autoPlay loop playsInline preload="none" tabIndex={-1} aria-hidden="true">
+      <source data-src="/assets/motion/hero/merln-hero-desktop.mp4" type="video/mp4" />
+    </video>
     <div className="signal-hero__wash" aria-hidden="true" />
     <div className="signal-hero__shell w">
       <div className="signal-hero__copy">

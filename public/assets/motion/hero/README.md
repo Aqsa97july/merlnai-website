@@ -1,5 +1,7 @@
 # MERLNAI hero motion assets
 
+The home hero uses `merln-hero-desktop.mp4` as a full-bleed background when motion is allowed. It loads only while the hero is near the viewport, pauses when the hero leaves view or the tab is hidden, and is not fetched for reduced-motion or data-saving users. The live HTML/SVG signal-flow scene remains visible as the static fallback, including when playback fails.
+
 Place the approved Higgsfield exports in this directory using these names:
 
 - `merln-hero-poster.webp` — desktop poster and static fallback.
