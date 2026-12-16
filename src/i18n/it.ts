@@ -109,7 +109,10 @@ export const it: Dict = {
       inputs: ['Chiamata', 'Messaggio', 'Richiesta', 'Ordine'],
       outcomes: ['Prenotato', 'Qualificato', 'Preventivo', 'Aggiornato'],
       feed: ['Chiamata risposta', 'Prenotato', 'CRM aggiornato'],
-      stage: 'Signal Loom, illustrazione animata delle richieste dei clienti elaborate da un flusso AI.',
+      stage: 'Illustrazione animata delle richieste dei clienti elaborate da un flusso AI.',
+      activity: 'Attività del flusso',
+      pause: 'Metti in pausa l’animazione',
+      play: 'Riprendi l’animazione',
     },
     flow: {
       title: 'Dalla richiesta all’azione.',

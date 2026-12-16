@@ -110,7 +110,10 @@ export const en = {
       inputs: ['Call', 'Message', 'Enquiry', 'Order'],
       outcomes: ['Booked', 'Qualified', 'Quoted', 'Updated'],
       feed: ['Call answered', 'Booked', 'CRM updated'],
-      stage: 'Signal Loom, a live illustration of customer requests moving through an AI workflow.',
+      stage: 'An animated illustration of customer requests moving through an AI workflow.',
+      activity: 'Workflow activity',
+      pause: 'Pause animation',
+      play: 'Play animation',
     },
     flow: {
       title: 'From enquiry to action.',

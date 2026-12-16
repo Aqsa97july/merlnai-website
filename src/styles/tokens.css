@@ -91,6 +91,30 @@
   --reveal-y: 24px; --reveal-dur: 900ms;
 }
 
+/* Hero-only palette exception: the workflow stage uses the Pearl / White / Ink / Plum / Lilac
+   role balance documented in the hero art direction. Do not reuse these tokens outside this scope.
+   Pixel-sampled first viewport targets are enforced separately by tools/colour-budget.mjs. */
+.workflow-hero {
+  --pearl: var(--brand-pearl);
+  --white: var(--brand-white);
+  --ink: var(--brand-ink);
+  --plum: var(--brand-plum);
+  --lilac: var(--brand-lilac);
+  --muted: var(--brand-muted);
+  --hero-line: var(--brand-line);
+  --wash-plum: #E9E3E9;       /* documented Pearl and Plum tint */
+  --wash-lilac: #E2D7E1;      /* documented Pearl and Lilac tint */
+  --lilac-soft: #D2C2D3;      /* Lilac Mist softened toward Pearl */
+  --plum-press: #5E3866;      /* Plum 18% toward Ink */
+  --ink-raised: #36233D;      /* Ink 25% toward Plum */
+  --shadow-1: 0 1px 2px rgba(36,26,43,.06), 0 4px 12px rgba(36,26,43,.07);
+  --shadow-2: 0 14px 32px rgba(36,26,43,.14), 0 2px 8px rgba(107,63,115,.14);
+  --shadow-plum: 0 16px 44px rgba(107,63,115,.34);
+  --hero-ease: cubic-bezier(.6,0,.2,1);
+  --hero-track: .14em;
+  --hero-beat: 520ms;
+}
+
 /* ---- Light theme: blog articles and legal pages ---- */
 [data-theme="light"] {
   color-scheme: light;

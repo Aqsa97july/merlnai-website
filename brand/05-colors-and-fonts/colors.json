@@ -68,5 +68,46 @@
       0,
       28
     ]
+  },
+  "muted": {
+    "hex": "#6E6275",
+    "rgb": [
+      110,
+      98,
+      117
+    ]
+  },
+  "line": {
+    "hex": "#E2DAE3",
+    "rgb": [
+      226,
+      218,
+      227
+    ]
+  },
+  "heroDerived": {
+    "washPlum": "#E9E3E9",
+    "washLilac": "#E2D7E1",
+    "lilacSoft": "#D2C2D3",
+    "plumPress": "#5E3866",
+    "inkRaised": "#36233D"
+  },
+  "contrastPairs": [
+    { "foreground": "ink", "background": "pearl", "kind": "text", "label": "Ink on Pearl" },
+    { "foreground": "ink", "background": "white", "kind": "text", "label": "Ink on White" },
+    { "foreground": "plum", "background": "pearl", "kind": "text", "label": "Plum on Pearl" },
+    { "foreground": "plum", "background": "white", "kind": "text", "label": "Plum on White" },
+    { "foreground": "muted", "background": "pearl", "kind": "text", "label": "Muted on Pearl" },
+    { "foreground": "muted", "background": "white", "kind": "text", "label": "Muted on White" },
+    { "foreground": "pearl", "background": "plum", "kind": "text", "label": "Pearl on Plum" },
+    { "foreground": "white", "background": "plum", "kind": "text", "label": "White on Plum" },
+    { "foreground": "ink", "background": "lilac", "kind": "text", "label": "Ink on Lilac" },
+    { "foreground": "lilac", "background": "ink", "kind": "text", "label": "Lilac on Ink" },
+    { "foreground": "ink", "background": "pearl", "kind": "graphic", "label": "Ink essential graphic on Pearl" },
+    { "foreground": "plum", "background": "pearl", "kind": "graphic", "label": "Plum essential graphic on Pearl" },
+    { "foreground": "ink", "background": "lilac", "kind": "graphic", "label": "Ink essential graphic on Lilac" },
+    { "foreground": "lilac", "background": "ink", "kind": "graphic", "label": "Lilac essential graphic on Ink" },
+    { "foreground": "lilac", "background": "plum", "kind": "graphic", "label": "Lilac large graphic on Plum" }
+  ]
   }
 }
